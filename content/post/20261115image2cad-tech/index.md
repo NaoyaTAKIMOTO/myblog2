@@ -145,6 +145,12 @@ TechDraw の 20 図面は対応前が 0/20（例外落ち）でした。失敗�
 - 寸法を式のまま持ち回ると「編集できるか」を機械的に検査できる（5%編集テスト）
 - 合否を再投影・往復・描き戻しの3段にすると、「生成できたか」ではなく「図面と合っているか」で判断できる
 
+## 手元の図面を3D CADにできるか相談する
+
+紙図面やPDFを、設計変更に使える3D CADに起こしたい場合は、図面の形式・おおよその枚数・用途をお知らせください。図面をすぐに共有できない場合も、分かる範囲からご相談いただけます。
+
+[手元の2D図面が3D化できるか相談する](https://takimoto-lab.com/?utm_source=subcul_science&utm_medium=referral&utm_campaign=image2cad_consultation_202612&utm_content=tech#contact)
+
 ## 関連記事
 
 - [図面しか残っていない部品を、編集できる3Dに戻す — image2CAD が寸法と履歴を守る方法](/post/20261115image2cad-solution/)
