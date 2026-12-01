@@ -115,6 +115,14 @@ TechDraw の 20 枚は対応前が 0/20（例外落ち）で、修正のうえ�
 
 作業は、図面を見ながらの転記から「読み取り結果と検証レポートを見て採否を決める」に変わります。完全自動ではありません。
 
+## 手元の図面を3D CADにできるか相談する
+
+部品の再製作や設計変更のために図面を3D化したい場合は、図面の形式・おおよその枚数・用途をお知らせください。図面をすぐに共有できなくても、分かる範囲で相談できます。
+
+[手元の2D図面が3D化できるか相談する](https://takimoto-lab.com/?utm_source=subcul_science&utm_medium=referral&utm_campaign=image2cad_consultation_202612&utm_content=solution#contact)
+
+[サンプル図面と3D形状を見比べるデモ](https://takimoto-lab.com/demo/print-quote/)
+
 ## 向かないケース・残課題
 
 - **フィレット・面取り・回転体・断面・止まり穴・底面側の凹み**: 未対応です。推定できない形は `Unsupported` として別方向の候補に回します
