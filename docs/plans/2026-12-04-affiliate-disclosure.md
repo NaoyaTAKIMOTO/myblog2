@@ -127,7 +127,7 @@
 - [x] 4. 実装: affiliate-rel partial(本文・目次・一覧) → disclosure partial(記事・一覧) → JS → LinkSwitch の削除(レンダーフックは作らないことにした。進捗欄を参照)
 - [x] 5. 全テストが通ることを確かめる。代表の記事(Markdown の Amazon、もしもの HTML、VC、英語版)を `hugo serve` で目で見てスクリーンショットを撮る
 - [x] 6. `lastmod` が変わらないことを確かめる(sitemap の比較)
-- [ ] 7. `docs/log.md` と `docs/status.html` を更新し、最新の `master` に追いついてから PR を出す
+- [x] 7. `docs/log.md` と `docs/status.html` を更新し、最新の `master` に追いついてから PR を出す(#14、ユーザーの承認待ち)
 
 ## リスクと対策
 
