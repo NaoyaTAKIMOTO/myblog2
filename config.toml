@@ -20,6 +20,7 @@ pygmentsCodefencesGuessSyntax = true
     weight = 1
     title = "サブカル科学研究会のブログ"
     [languages.ja.params]
+      homeTitle = "サブカル科学研究会のブログ"
       subtitle = "数理最適化、自然言語処理、雑記"
 
   [languages.en]
@@ -28,6 +29,7 @@ pygmentsCodefencesGuessSyntax = true
     weight = 2
     title = "Subculture Science Research Group's Blog"
     [languages.en.params]
+      homeTitle = "Subculture Science Research Group's Blog"
       subtitle = "Mathematical optimization, natural language processing, and more"
 
 [Params]

@@ -6,7 +6,7 @@ tags: [Refav Gallery, Misskey]
 summary: "Misskeyでリアクションしたノートの画像を、Xのいいね・ブックマークと同じギャラリーで見返すための連携手順です。"
 ---
 
-Refav Galleryでは、Xでいいね・ブックマークした画像に加え、**Misskeyでリアクションしたノートの画像**も同じギャラリーで見返せます。RefavへのログインにはXアカウントが必要です。Misskeyの連携はWeb版の設定から行えます。
+**Misskeyでリアクションしたノートの画像は、Refav GalleryのWeb版で「設定 → データ取り込み」から取り込めます。** Xのいいね・ブックマークと同じギャラリーで見返せます。RefavへのログインにはXアカウントが必要です。
 
 - 初めて使う方は [Xでログインして設定を開く](https://x-fav-gellery.com/login?next=%2Fsettings%23import&utm_source=subcul_science&utm_medium=referral&utm_campaign=refav_misskey_guide_202612)
 - ログイン済みの方は [設定の「データ取り込み」を開く](https://x-fav-gellery.com/settings#import)
