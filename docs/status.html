@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>myblog2 進捗</title>
+<style>
+  :root { --bg:#fafaf9; --fg:#1c1917; --muted:#57534e; --line:#d6d3d1; --card:#fff; --ok:#15803d; --todo:#b45309; --accent:#1d4ed8; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#1c1917; --fg:#f5f5f4; --muted:#a8a29e; --line:#44403c; --card:#292524; --ok:#4ade80; --todo:#fbbf24; --accent:#93c5fd; } }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.7 system-ui, "Hiragino Sans", sans-serif; }
+  main { max-width:960px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:1.6rem; margin:0 0 4px; } h2 { font-size:1.2rem; margin:32px 0 12px; border-bottom:1px solid var(--line); padding-bottom:4px; }
+  .muted { color:var(--muted); font-size:.9rem; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:8px 0; }
+  .flow { display:flex; flex-wrap:wrap; gap:8px; align-items:stretch; }
+  .flow .card { flex:1 1 200px; margin:0; }
+  .flow .arrow { align-self:center; color:var(--muted); }
+  ul.check { list-style:none; padding:0; } ul.check li { padding:2px 0; }
+  .ok::before { content:"✔ "; color:var(--ok); font-weight:700; } .todo::before { content:"□ "; color:var(--todo); font-weight:700; }
+  table { border-collapse:collapse; width:100%; font-size:.95rem; } th, td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+  code { font-size:.9em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>myblog2 進捗</h1>
+  <p class="muted">更新: 2026-12-04 / 対象: アフィリエイト表記の修正(<code>feat/affiliate-disclosure</code>)/ 計画: <code>docs/plans/2026-12-04-affiliate-disclosure.md</code></p>
+
+  <h2>全体像: アフィリエイトリンクが表示されるまで</h2>
+  <div class="flow">
+    <div class="card"><strong>data/affiliate.json</strong><br><span class="muted">ASP ごとの URL パターン(唯一の定義)</span></div>
+    <div class="arrow">→</div>
+    <div class="card"><strong>affiliate-disclosure.html</strong><br><span class="muted">「広告」+ Amazon の開示文を本文より前に</span></div>
+    <div class="arrow">→</div>
+    <div class="card"><strong>affiliate-rel.html</strong><br><span class="muted">本文・目次・一覧の &lt;a&gt; に rel="sponsored"</span></div>
+    <div class="arrow">→</div>
+    <div class="card"><strong>affiliate-rel.js</strong><br><span class="muted">JS が後から作るリンクにも rel="sponsored"</span></div>
+  </div>
+  <div class="flow" style="margin-top:8px">
+    <div class="card"><strong>検査: scripts/check_affiliate.py</strong><br><span class="muted">ビルドした public/ の全 HTML を検査(同じ data/affiliate.json を読む)。tests/ の unittest が検査スクリプト自体を確かめる</span></div>
+  </div>
+
+  <h2>進捗</h2>
+  <ul class="check">
+    <li class="ok">調査と方針の合意(テンプレートだけで直す、LinkSwitch を外す)</li>
+    <li class="ok">テストを書き、落ちることを確認(違反 2058 件 / 848 ページ)</li>
+    <li class="ok">実装(表記、rel、JS、一覧ページ、目次、LinkSwitch の削除)</li>
+    <li class="ok">全テストが通る(unittest 22 件、検査の違反 0 件 / 1312 ページ)</li>
+    <li class="ok">lastmod が変わらないことを確認(sitemap の比較で一致)</li>
+    <li class="ok">目視確認(日本語・英語・一覧・スマホ幅)</li>
+    <li class="todo">master へ追いつき、PR を出す → ユーザーの承認(マージ)待ち</li>
+  </ul>
+
+  <h2>数字</h2>
+  <table>
+    <tr><th>項目</th><th>前(master)</th><th>後</th></tr>
+    <tr><td>アフィリエイトを含むページ</td><td>261</td><td>261</td></tr>
+    <tr><td>広告表記がないページ</td><td>260</td><td>0</td></tr>
+    <tr><td>rel="sponsored" がないリンク</td><td>672</td><td>0</td></tr>
+    <tr><td>Amazon の開示文がないページ</td><td>231</td><td>0</td></tr>
+    <tr><td>VC LinkSwitch を読み込むページ</td><td>全ページ</td><td>0</td></tr>
+  </table>
+
+  <h2>課題(今回の範囲外)</h2>
+  <table>
+    <tr><th>課題</th><th>メモ</th></tr>
+    <tr><td>英語版 3 記事の Amazon ウィジェットが表示されていない</td><td>iframe の src に空白(<code>amazon-adsystem. com</code>)。本文の修正が要る</td></tr>
+    <tr><td>RSS の生の HTML のリンクに rel が付かない</td><td>HTML ページではないので見送り</td></tr>
+    <tr><td>スマホ幅で記事の右側が切れる</td><td>master でも同じ</td></tr>
+    <tr><td>GitHub Actions、dev ブランチ、ブランチ保護が未整備</td><td>別の計画として提案する</td></tr>
+  </table>
+</main>
+</body>
+</html>

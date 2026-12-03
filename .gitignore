@@ -20,3 +20,4 @@ tsudukan-lp.html
 node_modules/
 .netlify/
 deno.lock
+__pycache__/
