@@ -2,6 +2,11 @@
 title: "X Favorites Gallery"
 subtitle: "いいねした投稿を、AIが整理・レコメンドするパーソナルギャラリー"
 comments: false
+canonicalURL: "https://www.subcul-science.com/lp/x-fav-rich/"
+sitemap:
+  disable: true
+build:
+  list: never
 ---
 
 <!-- ═══════════════════════════════

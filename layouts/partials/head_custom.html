@@ -37,6 +37,19 @@ twq('config','okhzr');
 <script type="text/javascript" language="javascript">
   var vc_pid = "887679350";
 </script><script type="text/javascript" src="//aml.valuecommerce.com/vcdal.js" async></script><!-- 多言語: hreflang と図のスタイル -->
+{{- $canonical := .Params.canonicalURL | default .Permalink }}
+{{- $pager := false }}
+{{- if .IsHome }}
+  {{- $pager = .Paginate (where site.RegularPages "Type" "in" site.Params.mainSections) }}
+{{- else if or (eq .Kind "term") (and (eq .Kind "section") (ne .Section "lp")) }}
+  {{- $pager = .Paginator }}
+{{- end }}
+{{- if and $pager (gt $pager.PageNumber 1) }}
+  {{- $canonical = $pager.URL | absURL }}
+{{- end }}
+{{- if $canonical }}
+<link rel="canonical" href="{{ $canonical }}">
+{{- end }}
 {{- if .IsTranslated }}
 {{- range .AllTranslations }}
 <link rel="alternate" hreflang="{{ .Language.LanguageCode }}" href="{{ .Permalink }}">

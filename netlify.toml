@@ -11,6 +11,13 @@
   port = 8888
   framework = "#custom"
 
+# Normalize the production Netlify hostname. Deploy Preview hosts stay accessible.
+[[redirects]]
+  from = "https://ssc-blog.netlify.app/*"
+  to = "https://www.subcul-science.com/:splat"
+  status = 301
+  force = true
+
 # === LP rename redirects (2026-06-05) ===
 # 旧 ad のリンク先。2026-08-15 に simple → rich 統合したので **rich に直結**させる
 # (simple 経由にすると 301 が 2 段になる)
