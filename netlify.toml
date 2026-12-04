@@ -51,11 +51,6 @@
 # lp-engagement-improvement-2026-06)。広告リンク先は 07-27 に /x-fav/ (rich 固定) へ
 # 変更済みなので、ここで拾うのは**オーガニック流入と既存リンクの取りこぼし**。
 # content/lp/x-fav-simple.md は残すが、force = true でこの 301 が勝つ。
-[[redirects]]
-  from = "/lp/x-fav-simple/"
-  to = "/lp/x-fav-rich/"
-  status = 301
-  force = true
 
 # === A/B test ===
 # 2026-06 の rich/simple は 2026-08-15 に rich 勝者で終了。
