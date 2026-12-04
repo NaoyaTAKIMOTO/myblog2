@@ -59,9 +59,11 @@ jobs:
           cache-dependency-path: e2e/pnpm-lock.yaml
 
       - name: Playwright を入れる
+        # --with-deps は使わない。apt のミラーが遅いと 10 分を超えて止まる(2026-12-04 に発生)。
+        # ヘッドレスの Chromium に要るライブラリは ubuntu-latest に入っている。
         run: |
           pnpm install --frozen-lockfile
-          pnpm exec playwright install --with-deps chromium
+          pnpm exec playwright install --only-shell chromium
 
       - name: e2e
         env:
