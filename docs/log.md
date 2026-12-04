@@ -56,3 +56,24 @@
   - 残したのは、開いた PR がある `feat/refav-rich-visual-cta`(#3)と `feat/affiliate-disclosure-done`(#15)。
   - PR #15(アフィリエイトの完了記録)も `docs/log.md` と `docs/status.html` を変えていた。このブランチを #15 の上に載せ、競合をこちらで解いた。
   - 実装は、共通ルールのセッションの分け方に従い、最新の master から Orca のワークツリー `feat/ci-branch-protection` を作って別セッションに引き継ぐ。
+
+## 2026-12-04 CI・dev・ブランチ保護の整備(feat/ci-branch-protection)
+
+- 計画: `docs/plans/2026-12-04-ci-branch-protection.md`(合意済み)。進捗はそちらのチェックリストに書く。
+- 判断:
+  - **e2e は `e2e/` の独立した pnpm パッケージにした**(計画はルートの `package.json` に足す案)。ルートは netlify-cli を抱えていて、pnpm 11 ではビルドスクリプトの許可(`allowBuilds`)を決めないと install が止まる。CI で netlify-cli ごと入れるのは遅く、壊れやすい。`e2e/pnpm-workspace.yaml` でルートから切り離し、Playwright だけを入れる。外れたときの代償: 依存の置き場所が 2 つになる。
+  - **Hugo は公式の .deb を直接取る**(`peaceiris/actions-hugo` は使わない)。Hugo の公式ドキュメントの GitHub Actions の例と同じ形で、依存の Action を 1 つ減らせる。
+  - **lychee の既知の壊れた内部リンクは 5 件**(222 ページから張られた英語版メニューの `/en/portfolio` と `/en/page/about`、古い記事の 3 件)。`lychee.toml` の `exclude` に入れ、新しく壊れたものだけを落とす。
+    - プロトコル相対の外部 URL(`//af.moshimo.com/…` や共有ボタン)は、オフライン検査では `file://<ホスト>/…` と解釈されて約 2300 件の誤検出になる。`^file://[^/]` で除外した。
+    - 英語版の 2 記事(`20200618blog-post_54`・`20210203sbert`)は、本文の Amazon ウィジェットの URL に空白があり(`amazon-adsystem. com`)、lychee が URL として解釈できずに落ちる。`exclude` では消せないので、`exclude_path` でページごと外した。記事を直したら外す。
+  - **ruleset は 1 つで `master` と `dev` の両方に掛ける**(`docs/rulesets/protect-dev-master.json`)。マージ方式は ruleset の `allowed_merge_methods` でも `merge` だけにする。
+- 確かめたこと:
+  - `mise.toml` に `hugo-extended = "0.142.0"` を足す前は、`hugo version` が「No version is set for shim: hugo」で動かなかった。足した後は `hugo v0.142.0-…+extended darwin/arm64`。
+  - テーマが空のビルド(`--themesDir` に空の `beautifulhugo/` を置く)は、hugo が成功して 7 ページだけを出し、`check_page_count.py` が exit 1 で落ちた。
+  - lychee に壊れたリンク(相対パスと本番の絶対 URL の 2 本)を足すと exit 2 で落ちた。足さなければ exit 0。
+- 失敗と試行錯誤:
+  - `.gitignore` の `.*` が `.github/` も無視していた。`!.github/` を足した。
+  - 最初の push が「refusing to allow an OAuth App to create or update workflow … without `workflow` scope」で拒否された。gh のトークンのスコープが `gist`・`read:org`・`repo` だけのため。ユーザーにスコープの追加を頼んだ。
+  - 手元(mq)の e2e は、マシン全体を使う別のジョブの後ろで待ったままになった。e2e の本筋は GitHub Actions なので、待たずに先へ進めた。
+- `dev` を master(`8a3d4a3`)から作った。
+- 2026-12-04: PR #3(`feat/refav-rich-visual-cta`)は、別のセッションが今の状況に合わないため閉じた(理由は PR のコメント)。ブランチは残した。

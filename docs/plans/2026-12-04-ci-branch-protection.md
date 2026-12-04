@@ -132,12 +132,12 @@
 ## 進め方(チェックリスト)
 
 - [x] 0. この計画への合意(「決めてほしいこと」への回答を含む。2026-12-04)
-- [ ] 1. 最新の master から `feat/ci-branch-protection` を作る
-- [ ] 2. `mise.toml` に Hugo を固定し、`hugo` がそのまま動くことを確かめる
+- [x] 1. 最新の master から `feat/ci-branch-protection` を作る
+- [x] 2. `mise.toml` に Hugo を固定し、`hugo` がそのまま動くことを確かめる
 - [ ] 3. テストを書く: Playwright の e2e(上の表)。今の Deploy Preview に向けて走らせて通ることを確かめる
 - [ ] 4. 落ちることを確かめる: リダイレクトを 1 行消したコミットを PR に積み、e2e が落ちた出力をここに貼ってから戻す
-- [ ] 5. `ci.yml` を書く。ページ数の下限チェックが、テーマなしのビルドで落ちることを確かめて出力を貼る
-- [ ] 6. lychee の既知の壊れたリンクを測り、除外の扱いを決める(件数を `docs/log.md` に記録)
+- [x] 5. `ci.yml` を書く。ページ数の下限チェックが、テーマなしのビルドで落ちることを確かめて出力を貼る
+- [x] 6. lychee の既知の壊れたリンクを測り、除外の扱いを決める(件数を `docs/log.md` に記録)
 - [ ] 7. `e2e.yml` を書き、PR で `build` と `e2e` が緑になることを確かめる
 - [ ] 8. `dev` を作る。Netlify の branch deploy の手順をユーザーに渡し、有効にしてもらう
 - [ ] 9. ruleset を作る(`master`・`dev`)。チェックが落ちた PR がマージできないことを確かめる
@@ -168,3 +168,45 @@
 - ユーザーの回答は「進めて」。4 つとも案のとおりとした: (1) e2e は GitHub Actions から Deploy Preview へ、(2) `dev` の branch deploy を有効にする、(3) squash と rebase を無効にし、マージ後のブランチの自動削除を有効にする、(4) 取り込み済みのリモートブランチ 13 本を消す。
 - (4) は計画の外の片付けとして、計画を作ったセッション(`NaoyaTAKIMOTO/全体像の整理`)で済ませた。
 - 実装は、セッションの分け方のルールに従い、新しいセッション(Orca のワークツリー `feat/ci-branch-protection`)に引き継いだ。
+
+### 2026-12-04 実装(feat/ci-branch-protection)
+
+判断の理由は `docs/log.md` の同じ日付の節に書いた。計画から変えたのは 2 つ: e2e を `e2e/` の独立した pnpm パッケージにしたこと、Hugo を公式の .deb で入れること。
+
+**2. Hugo の固定**: 足す前の `hugo version`
+
+```
+mise ERROR No version is set for shim: hugo. Run `mise use -g hugo@0.142.0` to set a default, or `mise x hugo@0.142.0 -- hugo` to run it once.
+```
+
+足した後は `hugo v0.142.0-1f746a872442e66b6afd47c8c04ac42dc92cdb6f+extended darwin/arm64`。ビルドは 1312 ページ、unittest 22 件 OK、`check_affiliate.py` は違反 0。
+
+**5. ページ数の下限**: テストを先に書いて失敗を確かめた。
+
+```
+ModuleNotFoundError: No module named 'check_page_count'. Did you mean: 'test_check_page_count'?
+Ran 23 tests in 0.003s
+FAILED (errors=1)
+```
+
+実装後は 27 件 OK。テーマが空のビルド(submodule を取り忘れた状態)で落ちることも確かめた。
+
+```
+$ hugo --themesDir <空の beautifulhugo/ を置いたディレクトリ> --destination <tmp>   # 成功(Total in 203 ms)
+$ python3 scripts/check_page_count.py <tmp>
+HTML が 7 ページしかない(下限 1000)。テーマの submodule を取得したか確かめる: git submodule update --init --recursive
+check exit=1
+```
+
+**6. lychee**: 既知の壊れた内部リンクは 5 件(`/en/portfolio`・`/en/page/about` が各 222 ページ、古い記事の 3 件)。`lychee.toml` で除外して exit 0。壊れたリンクを足すと落ちる。
+
+```
+[ERROR] file:///…/public/lp/nope/ (at 1:59) | File not found. … | Remaps: https://www.subcul-science.com/lp/nope/ --> file:///…/public/lp/nope/
+[ERROR] file:///…/public/post/does-not-exist (at 1:22) | File not found. …
+🔍 61617 Total 🔗 7404 Unique ✅ 41418 OK 🚫 2 Errors 👻 20197 Excluded
+exit=2
+```
+
+**8. `dev`**: master(`8a3d4a3`)から作った。Netlify の branch deploy はユーザーに依頼中。
+
+**止まっていること**: `.github/workflows/` を含む push が、gh のトークンに `workflow` スコープがないため拒否された。ユーザーに `gh auth refresh -h github.com -s workflow` を依頼中。
