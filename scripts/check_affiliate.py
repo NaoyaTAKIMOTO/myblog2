@@ -30,6 +30,8 @@ DEFAULT_CONFIG = ROOT / "data" / "affiliate.json"
 AD_WORDS = re.compile(r"広告|PR|Ad\b")
 AMAZON_TEXT = re.compile(r"Amazonのアソシエイトとして|As an Amazon Associate")
 REL_SCRIPT = "/js/affiliate-rel.js"
+LINKSWITCH = "vcdal.js"  # VC LinkSwitch。使わない(リンクを書き換えて rel を外せない)
+MAX_ERRORS_SHOWN = 5  # 1 ページあたりに表示する違反の数
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 
 
@@ -43,6 +45,10 @@ class Config:
             if pat.search(url):
                 return asp
         return None
+
+    def mentions_affiliate(self, html: str) -> bool:
+        """HTML のどこかにアフィリエイトのリンクか、JS で描画するアフィリエイトが出てくるか。"""
+        return self.asp_of(html) is not None or bool(self.js_rendered.search(html))
 
 
 def load_config(path: Path = DEFAULT_CONFIG) -> Config:
@@ -75,6 +81,14 @@ class _Scanner(HTMLParser):
         if self.first_affiliate_pos is None:
             self.first_affiliate_pos = self.pos
 
+    def _scan_script(self, text: str) -> None:
+        """<script> の src か中身を見る。"""
+        if LINKSWITCH in text:
+            self.has_linkswitch = True
+        if self.config.js_rendered.search(text):
+            self.js_rendered = True
+            self._mark_affiliate("js")
+
     def handle_starttag(self, tag, attrs):
         self.pos += 1
         a = {k: (v or "") for k, v in attrs}
@@ -102,11 +116,7 @@ class _Scanner(HTMLParser):
             src = a.get("src", "")
             if src.endswith(REL_SCRIPT):
                 self.has_rel_script = True
-            if "vcdal.js" in src:
-                self.has_linkswitch = True
-            if src and self.config.js_rendered.search(src):
-                self.js_rendered = True
-                self._mark_affiliate("js")
+            self._scan_script(src)
 
     def handle_startendtag(self, tag, attrs):
         # <br/> など。中身を持たないので深さは変えない
@@ -125,11 +135,7 @@ class _Scanner(HTMLParser):
         if self._disclosure_depth:
             self.disclosure_text.append(data)
         if self._in_script:
-            if "vcdal.js" in data:
-                self.has_linkswitch = True
-            if self.config.js_rendered.search(data):
-                self.js_rendered = True
-                self._mark_affiliate("js")
+            self._scan_script(data)
 
 
 def check_html(html: str, config: Config) -> list[str]:
@@ -138,7 +144,7 @@ def check_html(html: str, config: Config) -> list[str]:
     s.close()
     errors: list[str] = []
     if s.has_linkswitch:
-        errors.append("vcdal.js (VC LinkSwitch) が残っている")
+        errors.append(f"{LINKSWITCH} (VC LinkSwitch) が残っている")
     if s.first_affiliate_pos is None:
         return errors
 
@@ -171,7 +177,7 @@ def check_dir(public: Path, config: Config) -> Result:
     for path in sorted(Path(public).rglob("*.html")):
         html = path.read_text(encoding="utf-8", errors="replace")
         result.pages += 1
-        if any(p.search(html) for p in config.patterns.values()) or config.js_rendered.search(html):
+        if config.mentions_affiliate(html):
             result.affiliate_pages += 1
         errs = check_html(html, config)
         if errs:
@@ -190,10 +196,10 @@ def main(argv: list[str]) -> int:
     result = check_dir(public, load_config())
     for path, errs in result.errors.items():
         print(path)
-        for e in errs[:5]:
+        for e in errs[:MAX_ERRORS_SHOWN]:
             print(f"  - {e}")
-        if len(errs) > 5:
-            print(f"  - ほか {len(errs) - 5} 件")
+        if len(errs) > MAX_ERRORS_SHOWN:
+            print(f"  - ほか {len(errs) - MAX_ERRORS_SHOWN} 件")
     n_err = sum(len(e) for e in result.errors.values())
     print(
         f"\n検査したページ: {result.pages} / アフィリエイトを含むページ: {result.affiliate_pages}"
