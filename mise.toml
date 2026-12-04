@@ -1,2 +1,4 @@
 [tools]
 go = "latest"
+# Netlify(netlify.toml の HUGO_VERSION)と CI と揃える
+hugo-extended = "0.142.0"
