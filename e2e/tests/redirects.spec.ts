@@ -55,6 +55,20 @@ test.describe("A/B の振り分け(/x-fav-ab/)", () => {
     }
   });
 
+  // 片方のアームに固定される壊れ方(A/B が黙って無効になる)を見逃さないため。
+  // 50/50 なら 20 回で片方しか出ない確率は 2 × 0.5^20 ≈ 2e-6。
+  test("cookie なしで繰り返すと、両方のアームに振り分けられる", async ({ playwright, baseURL }) => {
+    const seen = new Set<string>();
+    for (let i = 0; i < 20 && seen.size < 2; i++) {
+      const ctx = await playwright.request.newContext({ baseURL });
+      const res = await getNoFollow(ctx, "/x-fav-ab/");
+      expect(res.status()).toBe(302);
+      seen.add(parseLocation(res, baseURL!).pathname);
+      await ctx.dispose();
+    }
+    expect([...seen].sort()).toEqual(["/lp/x-fav-browse/", "/lp/x-fav-rich/"]);
+  });
+
   test("知らない cookie の値は引き直す", async ({ playwright, baseURL }) => {
     const ctx = await playwright.request.newContext({ baseURL });
     const res = await getNoFollow(ctx, "/x-fav-ab/", { cookie: "lp_variant=x-fav-simple" });
