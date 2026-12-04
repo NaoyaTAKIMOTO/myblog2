@@ -25,3 +25,34 @@
   - RSS(`index.xml`)の中の生の HTML のリンクには rel が付かない。
   - スマホ幅(390px)で記事の右側が切れる。`master` でも同じ。
   - GitHub Actions、`dev` ブランチ、ブランチ保護が未整備。別の計画として提案する。
+- 2026-12-04: PR #14 をマージした(`21a1a53`)。本番で、表記・開示文・rel が出ていることと、LinkSwitch が外れたことを確かめた。
+
+## 2026-12-04 全体像の整理と、CI 整備の計画(NaoyaTAKIMOTO/全体像の整理)
+
+- 目的: リポジトリの全体像を `docs/status.html` にまとめ、CI・`dev`・ブランチ保護を整える計画を立てる。計画の実装はこのセッションではしない。
+- 計画: `docs/plans/2026-12-04-ci-branch-protection.md`(合意待ち)
+- 経緯:
+  - 2026-11-22 に、全体像の `docs/status.html` を手元で作った(未コミット)。
+  - 12-04 に見直すと、並行していたアフィリエイト表記のセッション(#14)も `docs/status.html` と `docs/log.md` を新しく作っていた。どちらが後に入っても add/add の競合になる。
+  - 共通ルールの「dev 未反映の feat の変更が要るときはその feat から作る」に従い、このブランチを #14 の上に載せた。作業中に #14 がマージされたので、最新の master(`21a1a53`)に追いついた。
+  - `status.html` は 1 枚にまとめた。#14 の進捗図は「アフィリエイト表記」の流れとして全体像の中に残した。
+- 失敗と試行錯誤:
+  - このワークツリーでは、テーマの submodule(`themes/beautifulhugo`)が空だった。それでも `hugo` は exit 0 で成功し、出たのは 7 ページだけだった。`check_affiliate.py` も「違反 0」を返すので、気づきにくい。`git submodule update --init --recursive` のあと 1312 ページになった。CI では、ページ数の下限で止める設計にした。
+- 調査結果の確かめ(サブエージェントの報告を、そのまま使わずにこのリポジトリで確かめた):
+  - ruleset の API は使える(`gh api repos/NaoyaTAKIMOTO/myblog2/rulesets` → `[]`)。
+  - Deploy Preview の commit status は `netlify/ssc-blog/deploy-preview` で、`target_url` に preview の URL が入る。そのため、URL を推測して curl で待つ案はやめ、status を待つ案にした。
+  - Deploy Preview には `x-robots-tag: noindex` が付く。canonical は本番を指す(baseURL が固定のため)。そのため e2e は相対パスで検証する。
+  - Deploy Preview でも、Edge Function の A/B(302 と `lp_variant` の cookie)が動く。
+- テスト(コミット前に実行。すべて通った):
+  - `python3 -m unittest discover tests` → 22 件 OK
+  - `mise x hugo@0.142.0 -- hugo --destination <scratchpad>/public --quiet` → exit 0
+  - `python3 scripts/check_affiliate.py <scratchpad>/public` → 検査したページ 1312 / 違反 0
+- そのほか:
+  - 未追跡の `AGENTS.md`(11-23 作成、CLAUDE.md を Codex 向けに写したもの)は、このセッションで作ったものではない。触らず、コミットにも含めない。
+  - 最近の PR は、squash(#7・#8・#11〜#13)とマージコミット(#9・#10・#14)が混ざっている。共通ルールはマージコミットだけなので、計画に含めた。
+- 2026-12-04 追記: 計画にユーザーが合意した(「進めて」。決めてほしいこと 4 つはすべて案のとおり)。
+  - 取り込み済みのリモートブランチ 12 本を削除した(`feat/lp-rich-vs-browse` は既に消えていた)。開いた PR がないこと、マージ済みの PR があることを `gh pr list` で確かめてから消した。復元が要るときは、PR の画面の「Restore branch」か、次の SHA から作り直す:
+    `add-inkfit-prereg-lp bd5d6c1`、`chore/remove-private-booth-links 90678cb`、`claude/cad-checker-lp-rn6ium 9b266e7`、`content/image2cad-lab-consultation b2471d4`、`content/refav-misskey-guide 3cc8299`、`feat/affiliate-disclosure 1aac5c9`、`feat/refav-browse-lp 69688d4`、`feat/refav-rediscover-lp f17ae2e`、`fix/coconala-profile-link 452a269`、`fix/refav-lp-extension-links d70bb47`、`inkfit-amazon-affiliate 747dfb3`、`seo/blog-discovery c8ab953`
+  - 残したのは、開いた PR がある `feat/refav-rich-visual-cta`(#3)と `feat/affiliate-disclosure-done`(#15)。
+  - PR #15(アフィリエイトの完了記録)も `docs/log.md` と `docs/status.html` を変えていた。このブランチを #15 の上に載せ、競合をこちらで解いた。
+  - 実装は、共通ルールのセッションの分け方に従い、最新の master から Orca のワークツリー `feat/ci-branch-protection` を作って別セッションに引き継ぐ。

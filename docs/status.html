@@ -3,73 +3,177 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>myblog2 進捗</title>
+<title>myblog2 全体像</title>
 <style>
-  :root { --bg:#fafaf9; --fg:#1c1917; --muted:#57534e; --line:#d6d3d1; --card:#fff; --ok:#15803d; --todo:#b45309; --accent:#1d4ed8; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#1c1917; --fg:#f5f5f4; --muted:#a8a29e; --line:#44403c; --card:#292524; --ok:#4ade80; --todo:#fbbf24; --accent:#93c5fd; } }
-  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.7 system-ui, "Hiragino Sans", sans-serif; }
-  main { max-width:960px; margin:0 auto; padding:24px 16px 48px; }
-  h1 { font-size:1.6rem; margin:0 0 4px; } h2 { font-size:1.2rem; margin:32px 0 12px; border-bottom:1px solid var(--line); padding-bottom:4px; }
-  .muted { color:var(--muted); font-size:.9rem; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:8px 0; }
-  .flow { display:flex; flex-wrap:wrap; gap:8px; align-items:stretch; }
-  .flow .card { flex:1 1 200px; margin:0; }
-  .flow .arrow { align-self:center; color:var(--muted); }
-  ul.check { list-style:none; padding:0; } ul.check li { padding:2px 0; }
-  .ok::before { content:"✔ "; color:var(--ok); font-weight:700; } .todo::before { content:"□ "; color:var(--todo); font-weight:700; }
-  table { border-collapse:collapse; width:100%; font-size:.95rem; } th, td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
-  code { font-size:.9em; }
+:root {
+  --bg: #f7f7f5; --surface: #ffffff; --text: #1d1d1f; --muted: #66666e; --line: #dcdcd8;
+  --accent: #2f6fdb; --ok: #1f8a4c; --warn: #b8860b; --ng: #c0392b; --chip: #eef2fb;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #16171a; --surface: #1f2125; --text: #ececef; --muted: #a0a0aa; --line: #34363c;
+    --accent: #6d9cf0; --ok: #4cc27f; --warn: #e0b341; --ng: #ef6b5e; --chip: #252c3a;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #16171a; --surface: #1f2125; --text: #ececef; --muted: #a0a0aa; --line: #34363c;
+  --accent: #6d9cf0; --ok: #4cc27f; --warn: #e0b341; --ng: #ef6b5e; --chip: #252c3a;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 15px/1.7 -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { font-size: 1.6rem; margin: 0 0 4px; }
+h2 { font-size: 1.15rem; margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+p.lead { color: var(--muted); margin: 0 0 8px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+.grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.kpi .n { font-size: 1.8rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.kpi .l { color: var(--muted); font-size: .85rem; }
+.flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; }
+.flow .node { flex: 1 1 160px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.flow .node b { display: block; }
+.flow .node small { color: var(--muted); }
+.flow .node.plan { border-style: dashed; }
+.flow .arrow { align-self: center; color: var(--muted); font-size: 1.2rem; }
+.lane-title { font-size: .8rem; color: var(--muted); margin: 14px 0 6px; letter-spacing: .04em; }
+table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: .82rem; }
+.tbl { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.tag { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: .78rem; font-weight: 600; white-space: nowrap; }
+.t-ok { color: var(--ok); border: 1px solid var(--ok); }
+.t-warn { color: var(--warn); border: 1px solid var(--warn); }
+.t-ng { color: var(--ng); border: 1px solid var(--ng); }
+.t-run { color: var(--accent); border: 1px solid var(--accent); }
+code { background: var(--chip); padding: 1px 5px; border-radius: 4px; font-size: .88em; }
+ul.tl { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 2px solid var(--line); }
+ul.tl li { position: relative; padding: 0 0 12px 12px; }
+ul.tl li::before { content: ""; position: absolute; left: -21px; top: 8px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+ul.tl .d { color: var(--muted); font-variant-numeric: tabular-nums; margin-right: 6px; }
+.bar { height: 10px; background: var(--chip); border-radius: 99px; overflow: hidden; margin-top: 6px; }
+.bar > span { display: block; height: 100%; background: var(--accent); }
+footer { margin-top: 48px; color: var(--muted); font-size: .82rem; }
 </style>
 </head>
 <body>
 <main>
-  <h1>myblog2 進捗</h1>
-  <p class="muted">更新: 2026-12-04 / 対象: アフィリエイト表記の修正(<code>feat/affiliate-disclosure</code>)/ 計画: <code>docs/plans/2026-12-04-affiliate-disclosure.md</code></p>
+  <h1>myblog2（サブカル科学研究会のブログ）全体像</h1>
+  <p class="lead">Hugo + Beautiful Hugo のブログ本体と、自作アプリ（Refav、Inkfit など）の LP を同じリポジトリで運用している。</p>
+  <p class="lead">更新: 2026-12-04 ／ 基準: master <code>21a1a53</code>（PR #14 まで）／ CI 整備: <code>docs/plans/2026-12-04-ci-branch-protection.md</code>（合意済み、別セッションで実装中）</p>
 
-  <h2>全体像: アフィリエイトリンクが表示されるまで</h2>
+  <h2>数字で見る現状</h2>
+  <div class="grid">
+    <div class="card kpi"><div class="n">135</div><div class="l">記事バンドル（content/post の記事フォルダ）<br>ほかに単一ファイル記事 108、post_old 11</div></div>
+    <div class="card kpi"><div class="n">64</div><div class="l">英語版つき記事（index.en.md）<br>うち 40 本は 2026-11-15 追加分</div></div>
+    <div class="card kpi"><div class="n">1312</div><div class="l">ビルドされる HTML ページ<br>うちアフィリエイトを含むページ 261</div></div>
+    <div class="card kpi"><div class="n">6 + 17</div><div class="l">静的 LP 6 本（static/lp: Refav 5、Inkfit 1）<br>Hugo の LP 17 本（content/lp）</div></div>
+  </div>
+
+  <h2>システム構成</h2>
+  <div class="lane-title">ブログの公開経路（点線は計画中）</div>
   <div class="flow">
-    <div class="card"><strong>data/affiliate.json</strong><br><span class="muted">ASP ごとの URL パターン(唯一の定義)</span></div>
+    <div class="node"><b>feat ブランチ</b><small>content/ · layouts/ · static/<br>themes/beautifulhugo（submodule）</small></div>
     <div class="arrow">→</div>
-    <div class="card"><strong>affiliate-disclosure.html</strong><br><span class="muted">「広告」+ Amazon の開示文を本文より前に</span></div>
+    <div class="node plan"><b>PR → dev</b><small>build・unittest・リンク検査<br>Deploy Preview に e2e</small></div>
     <div class="arrow">→</div>
-    <div class="card"><strong>affiliate-rel.html</strong><br><span class="muted">本文・目次・一覧の &lt;a&gt; に rel="sponsored"</span></div>
+    <div class="node"><b>master</b><small>push で Netlify が自動デプロイ<br><code>hugo</code> v0.142.0</small></div>
     <div class="arrow">→</div>
-    <div class="card"><strong>affiliate-rel.js</strong><br><span class="muted">JS が後から作るリンクにも rel="sponsored"</span></div>
-  </div>
-  <div class="flow" style="margin-top:8px">
-    <div class="card"><strong>検査: scripts/check_affiliate.py</strong><br><span class="muted">ビルドした public/ の全 HTML を検査(同じ data/affiliate.json を読む)。tests/ の unittest が検査スクリプト自体を確かめる</span></div>
+    <div class="node"><b>www.subcul-science.com</b><small>ja はルート、en は /en/<br>hreflang・言語切替つき</small></div>
   </div>
 
-  <h2>進捗</h2>
-  <ul class="check">
-    <li class="ok">調査と方針の合意(テンプレートだけで直す、LinkSwitch を外す)</li>
-    <li class="ok">テストを書き、落ちることを確認(違反 2058 件 / 848 ページ)</li>
-    <li class="ok">実装(表記、rel、JS、一覧ページ、目次、LinkSwitch の削除)</li>
-    <li class="ok">全テストが通る(unittest 22 件、検査の違反 0 件 / 1312 ページ)</li>
-    <li class="ok">lastmod が変わらないことを確認(sitemap の比較で一致)</li>
-    <li class="ok">目視確認(日本語・英語・一覧・スマホ幅)</li>
-    <li class="ok">master へ追いつき、PR を出す(#14)</li>
-    <li class="todo">ユーザーの承認(マージ)待ち</li>
+  <div class="lane-title">Refav 広告の着地経路</div>
+  <div class="flow">
+    <div class="node"><b>X 広告</b><small>リンク先 /x-fav-ab/<br>（旧 /x-fav/ は rich へ 301）</small></div>
+    <div class="arrow">→</div>
+    <div class="node"><b>Edge Function</b><small>netlify/edge-functions/x-fav-ab.ts<br>50/50・cookie で 30 日固定・UTM 透過</small></div>
+    <div class="arrow">→</div>
+    <div class="node"><b>/lp/x-fav-rich/ ｜ /lp/x-fav-browse/</b><small>rich が対照、browse が挑戦者</small></div>
+    <div class="arrow">→</div>
+    <div class="node"><b>/install/ios（x-fav-gellery 側）</b><small>arm と Apple の ct を引き回し<br>ASC Campaigns でアーム別 DL を読む</small></div>
+  </div>
+
+  <div class="lane-title">アフィリエイト表記（PR #14、2026-12-04 マージ）</div>
+  <div class="flow">
+    <div class="node"><b>data/affiliate.json</b><small>ASP ごとの URL パターン（唯一の定義）</small></div>
+    <div class="arrow">→</div>
+    <div class="node"><b>affiliate-disclosure / -rel</b><small>本文より前に「広告」と Amazon の開示文<br>本文・目次・一覧の &lt;a&gt; に rel="sponsored"</small></div>
+    <div class="arrow">→</div>
+    <div class="node"><b>affiliate-rel.js</b><small>JS が後から作るリンクにも付ける</small></div>
+    <div class="arrow">→</div>
+    <div class="node"><b>scripts/check_affiliate.py</b><small>ビルド後の public/ を全ページ検査<br>tests/ の unittest 22 件</small></div>
+  </div>
+
+  <h2>領域ごとの状態</h2>
+  <div class="tbl">
+  <table>
+    <thead><tr><th>領域</th><th>状態</th><th>内容</th></tr></thead>
+    <tbody>
+      <tr><td>アフィリエイト表記</td><td><span class="tag t-ok">完了</span></td><td>広告表記・Amazon 開示文・rel="sponsored"・VC LinkSwitch の削除。検査で違反 0 件 / 1312 ページ（2026-12-04 にこのブランチでも再確認）。マージ後、本番でも表記・開示文・rel と LinkSwitch の削除を確認（#15）。</td></tr>
+      <tr><td>多言語化（ja / en）</td><td><span class="tag t-ok">完了</span></td><td>言語別メニュー、記事の言語切替、hreflang、目次見出しの翻訳。2026-11-15。</td></tr>
+      <tr><td>リポジトリ紹介記事 80 本</td><td><span class="tag t-ok">公開済み</span></td><td>20 リポジトリ × 技術 / 課題解決 × ja / en。mermaid v11 を自前配信。</td></tr>
+      <tr><td>SEO の手直し</td><td><span class="tag t-ok">完了</span></td><td>記事タイトル、canonical、Refav の sitemap、robots.txt（#13、12-03）。</td></tr>
+      <tr><td>Refav LP A/B（rich vs browse）</td><td><span class="tag t-run">計測中</span></td><td>2026-11-09 開始。主指標は iOS の LP 3 秒到達率。判定は x-fav-gellery の <code>lp-arm-ab-monitor.yml</code>（各アーム 200 着地 / 10 日 / 1.5 倍）。</td></tr>
+      <tr><td>Refav Misskey 連携ガイド</td><td><span class="tag t-ok">公開済み</span></td><td><code>content/post/refav-gallery-misskey</code>（#12、12-01）。</td></tr>
+      <tr><td>Inkfit 事前登録 LP</td><td><span class="tag t-ok">公開済み</span></td><td><code>static/lp/inkfit</code>。Amazon アソシエイトのリンクつき（#9・#10、11-28）。</td></tr>
+      <tr><td>ココナラ導線</td><td><span class="tag t-warn">一部</span></td><td>リンク先を本人のプロフィールに修正（#7）。リンクがある記事は 63 本で、全記事の末尾には揃っていない。</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>最近の流れ</h2>
+  <div class="card">
+  <ul class="tl">
+    <li><span class="d">2026-11-09</span>Refav LP の A/B を pain / gain から <b>rich vs browse</b> に切り替え。</li>
+    <li><span class="d">2026-11-15</span>リポジトリ紹介記事 80 本と、サイトの多言語化。</li>
+    <li><span class="d">2026-11-27</span>ココナラのリンク先を修正（#7）、非公開にした BOOTH のリンクを削除（#8）。</li>
+    <li><span class="d">2026-11-28</span>Inkfit 事前登録 LP（#9・#10）。</li>
+    <li><span class="d">2026-12-01</span>image2CAD 記事から図面 3D 化相談への導線（#11）、Misskey ガイド（#12）。</li>
+    <li><span class="d">2026-12-03</span>タイトル・canonical・sitemap の修正（#13）。</li>
+    <li><span class="d">2026-12-04</span>アフィリエイト表記（#14）。初めてテスト（unittest と全ページ検査）が入った。CI 整備の計画を作成。← いまここ</li>
   </ul>
+  </div>
 
-  <h2>数字</h2>
+  <h2>開発運用の整備状況（共通作業ルールとの差）</h2>
+  <div class="card">
+    <div>整っている項目: 4 / 9</div>
+    <div class="bar"><span style="width:44%"></span></div>
+  </div>
+  <div class="tbl" style="margin-top:12px">
   <table>
-    <tr><th>項目</th><th>前(master)</th><th>後</th></tr>
-    <tr><td>アフィリエイトを含むページ</td><td>261</td><td>261</td></tr>
-    <tr><td>広告表記がないページ</td><td>260</td><td>0</td></tr>
-    <tr><td>rel="sponsored" がないリンク</td><td>672</td><td>0</td></tr>
-    <tr><td>Amazon の開示文がないページ</td><td>231</td><td>0</td></tr>
-    <tr><td>VC LinkSwitch を読み込むページ</td><td>全ページ</td><td>0</td></tr>
+    <thead><tr><th>項目</th><th>状態</th><th>メモ</th></tr></thead>
+    <tbody>
+      <tr><td>docs/status.html（この図）</td><td><span class="tag t-ok">あり</span></td><td>#14 の進捗図と、全体像の図をここに 1 枚にまとめた（2026-12-04）。</td></tr>
+      <tr><td>docs/log.md・docs/plans/</td><td><span class="tag t-ok">あり</span></td><td>#14 で作られた。</td></tr>
+      <tr><td>単体・結合テスト</td><td><span class="tag t-ok">一部</span></td><td><code>tests/</code>（unittest）と <code>scripts/check_affiliate.py</code>。対象はアフィリエイト表記だけ。</td></tr>
+      <tr><td>Netlify Deploy Preview</td><td><span class="tag t-ok">あり</span></td><td>PR ごとに <code>deploy-preview-&lt;番号&gt;--ssc-blog.netlify.app</code>。noindex つき。Edge Function も動く（12-04 に確認）。</td></tr>
+      <tr><td>dev ブランチ</td><td><span class="tag t-ng">なし</span></td><td>feat → master へ直接 PR している。→ 計画あり</td></tr>
+      <tr><td>CI（GitHub Actions）</td><td><span class="tag t-ng">なし</span></td><td>.github/ がない。テストは手元でしか走っていない。→ 計画あり</td></tr>
+      <tr><td>e2e</td><td><span class="tag t-ng">なし</span></td><td>リダイレクト・A/B の振り分けを自動で確かめるものがない。→ 計画あり</td></tr>
+      <tr><td>master / dev の保護</td><td><span class="tag t-ng">なし</span></td><td>公開リポジトリなので ruleset が使える（API で確認済み）。→ 計画あり</td></tr>
+      <tr><td>PR のマージ方式</td><td><span class="tag t-warn">ずれ</span></td><td>ルールはマージコミットだけ。今は squash（#7・#8・#11〜#13）と merge が混ざっている。→ 計画あり</td></tr>
+    </tbody>
   </table>
+  </div>
 
-  <h2>課題(今回の範囲外)</h2>
+  <h2>課題・片付け候補</h2>
+  <div class="tbl">
   <table>
-    <tr><th>課題</th><th>メモ</th></tr>
-    <tr><td>英語版 3 記事の Amazon ウィジェットが表示されていない</td><td>iframe の src に空白(<code>amazon-adsystem. com</code>)。本文の修正が要る</td></tr>
-    <tr><td>RSS の生の HTML のリンクに rel が付かない</td><td>HTML ページではないので見送り</td></tr>
-    <tr><td>スマホ幅で記事の右側が切れる</td><td>master でも同じ</td></tr>
-    <tr><td>GitHub Actions、dev ブランチ、ブランチ保護が未整備</td><td>別の計画として提案する</td></tr>
+    <thead><tr><th>課題</th><th>重さ</th><th>内容</th></tr></thead>
+    <tbody>
+      <tr><td>CI・dev・ブランチ保護の整備</td><td><span class="tag t-run">実装中</span></td><td><code>docs/plans/2026-12-04-ci-branch-protection.md</code>。12-04 に合意。Orca のワークツリー <code>feat/ci-branch-protection</code> の別セッションに引き継いだ。</td></tr>
+      <tr><td>rich vs browse の判定</td><td><span class="tag t-run">待ち</span></td><td>判定が出たら、負けたアームの扱いと Edge Function の VARIANTS を更新する。新アームのパスに 301 を足さないこと。</td></tr>
+      <tr><td>ローカルの Hugo</td><td><span class="tag t-warn">小</span></td><td>mise.toml は go だけ。今は <code>mise x hugo@0.142.0 -- hugo</code> で動かしている。ワークツリーではテーマの submodule の取得を忘れやすい（取得しないとビルドは通るが 7 ページしか出ない）。</td></tr>
+      <tr><td>リモートブランチ</td><td><span class="tag t-ok">整理済み</span></td><td>取り込み済みの 12 本を 12-04 に削除（もう 1 本は既に消えていた）。残りは PR #3 の <code>feat/refav-rich-visual-cta</code>（09-24 から開いたまま。続けるか閉じるかを決める）。</td></tr>
+      <tr><td>英語版 3 記事の Amazon ウィジェット</td><td><span class="tag t-warn">小</span></td><td>iframe の src に空白（<code>amazon-adsystem. com</code>）があり、表示されていない（#14 で発見）。</td></tr>
+      <tr><td>スマホ幅で記事の右側が切れる</td><td><span class="tag t-warn">中</span></td><td>master でも同じ（#14 で発見）。</td></tr>
+      <tr><td>RSS のリンクに rel が付かない</td><td><span class="tag t-run">見送り</span></td><td>HTML のページではないため。</td></tr>
+      <tr><td>Refav LP の画像の権利</td><td><span class="tag t-ng">守る</span></td><td>コスプレ写真と NSFW ぼかしのギャラリー画像は使わない。<code>static/img/x-fav/gallery-list.png</code> は参照禁止（2026-10-19 指定）。</td></tr>
+    </tbody>
   </table>
+  </div>
+
+  <footer>出典: git log、gh pr list、netlify.toml、netlify/edge-functions/x-fav-ab.ts、Deploy Preview（#14）のレスポンス、ファイル数（2026-12-04 時点）。ページ数は <code>hugo</code> のビルド結果を <code>check_affiliate.py</code> で数えた値。</footer>
 </main>
 </body>
 </html>
