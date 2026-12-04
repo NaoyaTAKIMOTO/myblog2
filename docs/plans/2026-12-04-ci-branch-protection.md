@@ -132,16 +132,16 @@
 ## 進め方(チェックリスト)
 
 - [x] 0. この計画への合意(「決めてほしいこと」への回答を含む。2026-12-04)
-- [ ] 1. 最新の master から `feat/ci-branch-protection` を作る
-- [ ] 2. `mise.toml` に Hugo を固定し、`hugo` がそのまま動くことを確かめる
-- [ ] 3. テストを書く: Playwright の e2e(上の表)。今の Deploy Preview に向けて走らせて通ることを確かめる
-- [ ] 4. 落ちることを確かめる: リダイレクトを 1 行消したコミットを PR に積み、e2e が落ちた出力をここに貼ってから戻す
-- [ ] 5. `ci.yml` を書く。ページ数の下限チェックが、テーマなしのビルドで落ちることを確かめて出力を貼る
-- [ ] 6. lychee の既知の壊れたリンクを測り、除外の扱いを決める(件数を `docs/log.md` に記録)
-- [ ] 7. `e2e.yml` を書き、PR で `build` と `e2e` が緑になることを確かめる
-- [ ] 8. `dev` を作る。Netlify の branch deploy の手順をユーザーに渡し、有効にしてもらう
-- [ ] 9. ruleset を作る(`master`・`dev`)。チェックが落ちた PR がマージできないことを確かめる
-- [ ] 10. マージ方式をマージコミットだけにする
+- [x] 1. 最新の master から `feat/ci-branch-protection` を作る
+- [x] 2. `mise.toml` に Hugo を固定し、`hugo` がそのまま動くことを確かめる
+- [x] 3. テストを書く: Playwright の e2e(上の表)。今の Deploy Preview に向けて走らせて通ることを確かめる
+- [x] 4. 落ちることを確かめる: リダイレクトを 1 行消したコミットを PR に積み、e2e が落ちた出力をここに貼ってから戻す
+- [x] 5. `ci.yml` を書く。ページ数の下限チェックが、テーマなしのビルドで落ちることを確かめて出力を貼る
+- [x] 6. lychee の既知の壊れたリンクを測り、除外の扱いを決める(件数を `docs/log.md` に記録)
+- [x] 7. `e2e.yml` を書き、PR で `build` と `e2e` が緑になることを確かめる
+- [ ] 8. `dev` を作る。Netlify の branch deploy の手順をユーザーに渡し、有効にしてもらう(作成と設定は済み。`dev--ssc-blog.netlify.app` の表示は、dev への最初のマージの後に確かめる)
+- [x] 9. ruleset を作る(`master`・`dev`)。チェックが落ちた PR がマージできないことを確かめる
+- [x] 10. マージ方式をマージコミットだけにする
 - [ ] 11. `docs/log.md` と `docs/status.html` を更新する。PR を `dev` へ出し、承認後にマージ。続けて `dev` → `master`
 
 ## 決めてほしいこと(2026-12-04 にすべて「案のとおり」で合意)
@@ -168,3 +168,79 @@
 - ユーザーの回答は「進めて」。4 つとも案のとおりとした: (1) e2e は GitHub Actions から Deploy Preview へ、(2) `dev` の branch deploy を有効にする、(3) squash と rebase を無効にし、マージ後のブランチの自動削除を有効にする、(4) 取り込み済みのリモートブランチ 13 本を消す。
 - (4) は計画の外の片付けとして、計画を作ったセッション(`NaoyaTAKIMOTO/全体像の整理`)で済ませた。
 - 実装は、セッションの分け方のルールに従い、新しいセッション(Orca のワークツリー `feat/ci-branch-protection`)に引き継いだ。
+
+### 2026-12-04 実装(feat/ci-branch-protection)
+
+判断の理由は `docs/log.md` の同じ日付の節に書いた。計画から変えたのは 2 つ: e2e を `e2e/` の独立した pnpm パッケージにしたこと、Hugo を公式の .deb で入れること。
+
+**2. Hugo の固定**: 足す前の `hugo version`
+
+```
+mise ERROR No version is set for shim: hugo. Run `mise use -g hugo@0.142.0` to set a default, or `mise x hugo@0.142.0 -- hugo` to run it once.
+```
+
+足した後は `hugo v0.142.0-1f746a872442e66b6afd47c8c04ac42dc92cdb6f+extended darwin/arm64`。ビルドは 1312 ページ、unittest 22 件 OK、`check_affiliate.py` は違反 0。
+
+**5. ページ数の下限**: テストを先に書いて失敗を確かめた。
+
+```
+ModuleNotFoundError: No module named 'check_page_count'. Did you mean: 'test_check_page_count'?
+Ran 23 tests in 0.003s
+FAILED (errors=1)
+```
+
+実装後は 27 件 OK。テーマが空のビルド(submodule を取り忘れた状態)で落ちることも確かめた。
+
+```
+$ hugo --themesDir <空の beautifulhugo/ を置いたディレクトリ> --destination <tmp>   # 成功(Total in 203 ms)
+$ python3 scripts/check_page_count.py <tmp>
+HTML が 7 ページしかない(下限 1000)。テーマの submodule を取得したか確かめる: git submodule update --init --recursive
+check exit=1
+```
+
+**6. lychee**: 既知の壊れた内部リンクは 5 件(`/en/portfolio`・`/en/page/about` が各 222 ページ、古い記事の 3 件)。`lychee.toml` で除外して exit 0。壊れたリンクを足すと落ちる。
+
+```
+[ERROR] file:///…/public/lp/nope/ (at 1:59) | File not found. … | Remaps: https://www.subcul-science.com/lp/nope/ --> file:///…/public/lp/nope/
+[ERROR] file:///…/public/post/does-not-exist (at 1:22) | File not found. …
+🔍 61617 Total 🔗 7404 Unique ✅ 41418 OK 🚫 2 Errors 👻 20197 Excluded
+exit=2
+```
+
+**8. `dev`**: master(`8a3d4a3`)から作った。Netlify の branch deploy はユーザーに依頼中。
+
+**10. マージ方式**: `gh api -X PATCH` で squash と rebase を無効にし、マージ後のブランチの自動削除を有効にした。返り値は `{"allow_merge_commit":true,"allow_rebase_merge":false,"allow_squash_merge":false,"delete_branch_on_merge":true}`。
+
+**push の止まり**: `.github/workflows/` を含む push が、gh のトークンに `workflow` スコープがないため拒否された。ユーザーが `gh auth refresh -s workflow` を済ませて解消。Netlify の `dev` の branch deploy もユーザーが有効にした。
+
+**3・7. e2e**: PR #17(base `dev`)で build と e2e が緑。e2e は 17 件(主要ページ 4、sitemap 3、広告表記 1、LP 4、301 3、A/B 2)。途中で 2 回落ちた(apt のミラーの遅さで install が止まった、sitemap のテストの誤り)。経緯は `docs/log.md`。手元(mq)の実行は、マシン全体を使う別のジョブの後ろで待ったままになったので、GitHub Actions での実行で確かめた。
+
+**4. e2e が落ちることの確認**: `/lp/x-fav-simple/` の 301 を消したコミット(`dedfbdc`、run 47270718184)。
+
+```
+  ✘   4 [chromium] › tests/redirects.spec.ts:7:5 › 301 リダイレクト › /lp/x-fav-simple/ → /lp/x-fav-rich/ (384ms)
+  ✘   5 [chromium] › tests/redirects.spec.ts:7:5 › 301 リダイレクト › /lp/x-fav-simple/ → /lp/x-fav-rich/ (retry #1) (297ms)
+  1) [chromium] › tests/redirects.spec.ts:7:5 › 301 リダイレクト › /lp/x-fav-simple/ → /lp/x-fav-rich/ ───
+    Expected: 301
+    Received: 200
+  1 failed
+  16 passed (7.5s)
+```
+
+revert して、build・e2e とも緑に戻った。
+
+**9. ruleset**: 最初は「dev と master の保護」(id 28722436)を 1 つ作った。最終レビューの指摘で、「dev の保護」(28722436、strict あり)と「master の保護」(28722801、strict なし)に分けた(理由は `docs/log.md`)。以下は分ける前の確かめ。`gh api .../rules/branches/dev` で、`required_status_checks` が `build,e2e`・`strict` が true、`pull_request` の `allowed_merge_methods` が `merge` だけであることを確かめた。master にも同じ 4 つのルールが掛かる。e2e が落ちた状態で PR #17 は `BLOCKED`(ドラフトを外した後)、緑に戻すと `CLEAN`。
+
+**最終レビュー**: 指摘と格付けし直した結果は `docs/log.md` に書いた。直したのは 2 つ。
+
+- master の strict をやめ、ruleset を 2 つに分けた。`gh api .../rules/branches/<branch>` の結果は、`dev: … required_status_checks(strict=true,build+e2e)`、`master: … required_status_checks(strict=false,build+e2e)`。
+- A/B が両方のアームに振り分けるテストを足した。振り分けを常に rich に壊したコミットで、そのテストだけが落ちた。
+
+```
+  ✘  10 [chromium] › tests/redirects.spec.ts:60:3 › A/B の振り分け(/x-fav-ab/) › cookie なしで繰り返すと、両方のアームに振り分けられる (2.2s)
+    - Expected  - 1
+    + Received  + 0
+    -   "/lp/x-fav-browse/",
+  1 failed
+  17 passed (8.0s)
+```

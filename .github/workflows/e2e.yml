@@ -1,0 +1,80 @@
+# PR の Deploy Preview に対する e2e。ジョブ名 e2e は ruleset の必須チェック。
+# 本番には向けない(A/B の振り分けを叩くので、計測を汚さないため)。
+name: e2e
+
+on:
+  pull_request:
+    branches: [dev, master]
+
+permissions:
+  contents: read
+  statuses: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: e2e
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Deploy Preview を待つ
+        id: preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          CONTEXT: netlify/ssc-blog/deploy-preview
+        # Netlify が head のコミットに付ける commit status を見る。success なら target_url が
+        # preview の URL。failure / error は待たずに落とす。上限 15 分。
+        run: |
+          for i in $(seq 1 60); do
+            status=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${SHA}/statuses" \
+              --jq "[.[] | select(.context == \"${CONTEXT}\")][0] | [.state, .target_url] | @tsv")
+            state=$(cut -f1 <<<"$status"); url=$(cut -f2 <<<"$status")
+            echo "[$i] ${state:-none} ${url}"
+            case "$state" in
+              success)
+                echo "url=${url%/}" >> "$GITHUB_OUTPUT"; exit 0 ;;
+              failure|error)
+                echo "::error::Deploy Preview のビルドが失敗した: ${url}"; exit 1 ;;
+            esac
+            sleep 15
+          done
+          echo "::error::15 分待っても Deploy Preview ができなかった"; exit 1
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: e2e/pnpm-lock.yaml
+
+      - name: Playwright を入れる
+        # --with-deps は使わない。apt のミラーが遅いと 10 分を超えて止まる(2026-12-04 に発生)。
+        # ヘッドレスの Chromium に要るライブラリは ubuntu-latest に入っている。
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --only-shell chromium
+
+      - name: e2e
+        env:
+          BASE_URL: ${{ steps.preview.outputs.url }}
+        run: pnpm exec playwright test
+
+      - name: 失敗したときの記録
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: e2e/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
