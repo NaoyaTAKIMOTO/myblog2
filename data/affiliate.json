@@ -1,0 +1,23 @@
+{
+  "_comment": "アフィリエイトリンクの定義。layouts/partials/affiliate-*.html と scripts/check_affiliate.py の両方が読む。正規表現は RE2(Hugo)と Python の re の共通部分で書く。HTML 中では & が &amp; になるので、区切りは [?&;] で受ける。",
+  "patterns": {
+    "amazon": [
+      "amazon\\.co\\.jp/[^\"'\\s)<>]*[?&;]tag=",
+      "amzn\\.(to|asia)/",
+      "amazon-adsystem\\.com"
+    ],
+    "moshimo": [
+      "moshimo\\.com/af/c/click"
+    ],
+    "valuecommerce": [
+      "valuecommerce\\.com/servlet/referral"
+    ],
+    "rakuten": [
+      "afl\\.rakuten\\.co\\.jp"
+    ]
+  },
+  "js_rendered": [
+    "msmaflink",
+    "valuecommerce\\.com/servlet/jsbanner"
+  ]
+}

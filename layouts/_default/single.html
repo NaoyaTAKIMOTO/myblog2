@@ -4,11 +4,13 @@
     <div class="col-lg-8 col-lg-offset-2 col-md-10 col-md-offset-1">
       <article role="main" class="blog-post">
         {{ partial "lang-switch.html" . }}
+        {{ partial "affiliate-disclosure.html" (dict "html" .Content "lang" .Language.Lang) }}
         {{ if gt (len .TableOfContents) 33 }}
         <h2>{{ if eq .Site.Language.Lang "ja" }}目次{{ else }}Contents{{ end }}</h2>
-        {{ .TableOfContents }}
+        {{- /* 見出しの中のアフィリエイトリンクは目次にも複製されるので、目次にも rel を足す */}}
+        {{ partial "affiliate-rel.html" .TableOfContents }}
         {{ end }}
-        {{ .Content }}
+        {{ partial "affiliate-rel.html" .Content }}
 
         {{ if .Params.tags }}
           <div class="blog-tags">

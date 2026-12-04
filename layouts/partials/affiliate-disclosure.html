@@ -1,0 +1,34 @@
+{{- /*
+  アフィリエイトリンクを含む HTML の前に置く広告表記。
+  ステマ規制の運用基準(消費者庁、2023-03-28)に合わせ、本文より前に、本文と同じ大きさの文字で、
+  「広告」の語をはっきり示す。Amazon アソシエイトのリンクがあれば、運営規約 第5条の開示文を足す。
+  使い方: {{ partial "affiliate-disclosure.html" (dict "html" .Content "lang" .Language.Lang) }}
+  検査: scripts/check_affiliate.py
+*/ -}}
+{{- $html := string .html -}}
+{{- $any := false -}}
+{{- $amazon := false -}}
+{{- range $asp, $pats := site.Data.affiliate.patterns -}}
+  {{- if findRE (delimit $pats "|") $html 1 -}}
+    {{- $any = true -}}
+    {{- if eq $asp "amazon" }}{{ $amazon = true }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- if findRE (delimit site.Data.affiliate.js_rendered "|") $html 1 }}{{ $any = true }}{{ end -}}
+{{- if $any }}
+{{- if eq .lang "en" }}
+<aside class="affiliate-disclosure" data-affiliate-disclosure role="note" aria-label="Advertising disclosure">
+  <p><strong class="affiliate-disclosure__label">Ad / PR</strong>This post contains affiliate links. We may earn a commission if you buy through them.</p>
+  {{- if $amazon }}
+  <p>As an Amazon Associate, Subculture Science Research Group's Blog earns from qualifying purchases.</p>
+  {{- end }}
+</aside>
+{{- else }}
+<aside class="affiliate-disclosure" data-affiliate-disclosure role="note" aria-label="広告表記">
+  <p><strong class="affiliate-disclosure__label">広告</strong>この記事にはアフィリエイトリンク(広告)が含まれています。リンク先で購入されると、当ブログに収益が入ることがあります。</p>
+  {{- if $amazon }}
+  <p>Amazonのアソシエイトとして、サブカル科学研究会のブログは適格販売により収入を得ています。</p>
+  {{- end }}
+</aside>
+{{- end }}
+{{- end }}

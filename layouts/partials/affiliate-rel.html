@@ -1,0 +1,35 @@
+{{- /*
+  レンダリング後の HTML を受け取り、アフィリエイトリンクの <a> に rel="sponsored" を足して返す。
+  rel がすでにあれば、その値に sponsored を足す(例: rel="nofollow" → rel="nofollow sponsored")。
+  アフィリエイトリンクの定義は data/affiliate.json(scripts/check_affiliate.py と共通)。
+  使い方: {{ partial "affiliate-rel.html" .Content }}
+*/ -}}
+{{- $html := string . -}}
+{{- $pats := slice -}}
+{{- range site.Data.affiliate.patterns -}}
+  {{- $pats = $pats | append . -}}
+{{- end -}}
+{{- $re := delimit $pats "|" -}}
+{{- if findRE $re $html 1 -}}
+  {{- range uniq (findRE `<a\s[^>]*>` $html) -}}
+    {{- $tag := . -}}
+    {{- with findRESubmatch `\shref\s*=\s*["']([^"']*)["']` $tag 1 -}}
+      {{- $href := index (index . 0) 1 -}}
+      {{- if findRE $re $href 1 -}}
+        {{- $new := $tag -}}
+        {{- with findRESubmatch `\srel\s*=\s*["']([^"']*)["']` $tag 1 -}}
+          {{- $rel := index (index . 0) 1 -}}
+          {{- if not (in (split $rel " ") "sponsored") -}}
+            {{- $new = replaceRE `(\srel\s*=\s*["'])([^"']*)(["'])` (printf "${1}%s sponsored${3}" (trim $rel " ")) $tag 1 -}}
+          {{- end -}}
+        {{- else -}}
+          {{- $new = replaceRE `^<a\s` `<a rel="sponsored" ` $tag 1 -}}
+        {{- end -}}
+        {{- if ne $new $tag -}}
+          {{- $html = replace $html $tag $new -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return (safeHTML $html) -}}
