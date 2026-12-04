@@ -141,7 +141,7 @@
 - [ ] 7. `e2e.yml` を書き、PR で `build` と `e2e` が緑になることを確かめる
 - [ ] 8. `dev` を作る。Netlify の branch deploy の手順をユーザーに渡し、有効にしてもらう
 - [ ] 9. ruleset を作る(`master`・`dev`)。チェックが落ちた PR がマージできないことを確かめる
-- [ ] 10. マージ方式をマージコミットだけにする
+- [x] 10. マージ方式をマージコミットだけにする
 - [ ] 11. `docs/log.md` と `docs/status.html` を更新する。PR を `dev` へ出し、承認後にマージ。続けて `dev` → `master`
 
 ## 決めてほしいこと(2026-12-04 にすべて「案のとおり」で合意)
@@ -208,5 +208,7 @@ exit=2
 ```
 
 **8. `dev`**: master(`8a3d4a3`)から作った。Netlify の branch deploy はユーザーに依頼中。
+
+**10. マージ方式**: `gh api -X PATCH` で squash と rebase を無効にし、マージ後のブランチの自動削除を有効にした。返り値は `{"allow_merge_commit":true,"allow_rebase_merge":false,"allow_squash_merge":false,"delete_branch_on_merge":true}`。
 
 **止まっていること**: `.github/workflows/` を含む push が、gh のトークンに `workflow` スコープがないため拒否された。ユーザーに `gh auth refresh -h github.com -s workflow` を依頼中。
