@@ -60,7 +60,7 @@ footer { margin-top: 48px; color: var(--muted); font-size: .82rem; }
 <main>
   <h1>myblog2（サブカル科学研究会のブログ）全体像</h1>
   <p class="lead">Hugo + Beautiful Hugo のブログ本体と、自作アプリ（Refav、Inkfit など）の LP を同じリポジトリで運用している。</p>
-  <p class="lead">更新: 2026-12-04 ／ 基準: master <code>21a1a53</code>（PR #14 まで）／ 計画中: <code>docs/plans/2026-12-04-ci-branch-protection.md</code></p>
+  <p class="lead">更新: 2026-12-04 ／ 基準: master <code>21a1a53</code>（PR #14 まで）／ CI 整備: <code>docs/plans/2026-12-04-ci-branch-protection.md</code>（合意済み、別セッションで実装中）</p>
 
   <h2>数字で見る現状</h2>
   <div class="grid">
@@ -161,10 +161,10 @@ footer { margin-top: 48px; color: var(--muted); font-size: .82rem; }
   <table>
     <thead><tr><th>課題</th><th>重さ</th><th>内容</th></tr></thead>
     <tbody>
-      <tr><td>CI・dev・ブランチ保護の整備</td><td><span class="tag t-run">計画中</span></td><td><code>docs/plans/2026-12-04-ci-branch-protection.md</code>。合意待ち。</td></tr>
+      <tr><td>CI・dev・ブランチ保護の整備</td><td><span class="tag t-run">実装中</span></td><td><code>docs/plans/2026-12-04-ci-branch-protection.md</code>。12-04 に合意。Orca のワークツリー <code>feat/ci-branch-protection</code> の別セッションに引き継いだ。</td></tr>
       <tr><td>rich vs browse の判定</td><td><span class="tag t-run">待ち</span></td><td>判定が出たら、負けたアームの扱いと Edge Function の VARIANTS を更新する。新アームのパスに 301 を足さないこと。</td></tr>
       <tr><td>ローカルの Hugo</td><td><span class="tag t-warn">小</span></td><td>mise.toml は go だけ。今は <code>mise x hugo@0.142.0 -- hugo</code> で動かしている。ワークツリーではテーマの submodule の取得を忘れやすい（取得しないとビルドは通るが 7 ページしか出ない）。</td></tr>
-      <tr><td>残っているリモートブランチ</td><td><span class="tag t-warn">整理</span></td><td>未マージは <code>feat/refav-rich-visual-cta</code>（09-24）だけ。<code>feat/affiliate-disclosure-done</code> は別のセッションが作業中。ほかの 13 本は PR で取り込み済みで、消してよい（計画の「決めてほしいこと」4）。</td></tr>
+      <tr><td>リモートブランチ</td><td><span class="tag t-ok">整理済み</span></td><td>取り込み済みの 12 本を 12-04 に削除（もう 1 本は既に消えていた）。残りは PR #3 の <code>feat/refav-rich-visual-cta</code>（09-24 から開いたまま。続けるか閉じるかを決める）。</td></tr>
       <tr><td>英語版 3 記事の Amazon ウィジェット</td><td><span class="tag t-warn">小</span></td><td>iframe の src に空白（<code>amazon-adsystem. com</code>）があり、表示されていない（#14 で発見）。</td></tr>
       <tr><td>スマホ幅で記事の右側が切れる</td><td><span class="tag t-warn">中</span></td><td>master でも同じ（#14 で発見）。</td></tr>
       <tr><td>RSS のリンクに rel が付かない</td><td><span class="tag t-run">見送り</span></td><td>HTML のページではないため。</td></tr>

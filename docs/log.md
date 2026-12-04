@@ -50,3 +50,9 @@
 - そのほか:
   - 未追跡の `AGENTS.md`(11-23 作成、CLAUDE.md を Codex 向けに写したもの)は、このセッションで作ったものではない。触らず、コミットにも含めない。
   - 最近の PR は、squash(#7・#8・#11〜#13)とマージコミット(#9・#10・#14)が混ざっている。共通ルールはマージコミットだけなので、計画に含めた。
+- 2026-12-04 追記: 計画にユーザーが合意した(「進めて」。決めてほしいこと 4 つはすべて案のとおり)。
+  - 取り込み済みのリモートブランチ 12 本を削除した(`feat/lp-rich-vs-browse` は既に消えていた)。開いた PR がないこと、マージ済みの PR があることを `gh pr list` で確かめてから消した。復元が要るときは、PR の画面の「Restore branch」か、次の SHA から作り直す:
+    `add-inkfit-prereg-lp bd5d6c1`、`chore/remove-private-booth-links 90678cb`、`claude/cad-checker-lp-rn6ium 9b266e7`、`content/image2cad-lab-consultation b2471d4`、`content/refav-misskey-guide 3cc8299`、`feat/affiliate-disclosure 1aac5c9`、`feat/refav-browse-lp 69688d4`、`feat/refav-rediscover-lp f17ae2e`、`fix/coconala-profile-link 452a269`、`fix/refav-lp-extension-links d70bb47`、`inkfit-amazon-affiliate 747dfb3`、`seo/blog-discovery c8ab953`
+  - 残したのは、開いた PR がある `feat/refav-rich-visual-cta`(#3)と `feat/affiliate-disclosure-done`(#15)。
+  - PR #15(アフィリエイトの完了記録)も `docs/log.md` と `docs/status.html` を変えていた。このブランチを #15 の上に載せ、競合をこちらで解いた。
+  - 実装は、共通ルールのセッションの分け方に従い、最新の master から Orca のワークツリー `feat/ci-branch-protection` を作って別セッションに引き継ぐ。
