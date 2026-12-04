@@ -118,3 +118,7 @@
   - 目次の `33` のコメントに最初「33 文字以下」と書いたが、実測すると空の目次は 32 文字だったので直した。
   - スクラッチの Hugo サイトで `hugo` を呼ぶと、mise の shim がリポジトリの外ではバージョンを決められずに失敗した。`mise which hugo` の実体を使った。
 
+## 2026-12-04 CI 整備の続き: dev へのマージと master へ(feat/ci-branch-protection-docs)
+
+- 2026-12-04: ユーザーの承認を得て PR #17 を dev にマージした(`04c0c1b`)。dev の branch deploy(`dev--ssc-blog.netlify.app`)が表示されることを確かめた。ただし、Deploy Preview と違って `x-robots-tag: noindex` が付かない。
+- 2026-12-04: dev → master の前に、デプロイ時点のリファクタリングが要る(このファイルにリファクタリングの記録がない)。ユーザーと相談し、別セッション(`feat/refactor-2026-12`)に分けた。CI 整備のセッションは、それが dev に入るのを待って、セキュリティチェックと master へのマージに進む。

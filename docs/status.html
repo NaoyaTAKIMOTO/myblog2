@@ -163,7 +163,8 @@ footer { margin-top: 48px; color: var(--muted); font-size: .82rem; }
   <table>
     <thead><tr><th>課題</th><th>重さ</th><th>内容</th></tr></thead>
     <tbody>
-      <tr><td>CI・dev・ブランチ保護の整備</td><td><span class="tag t-run">マージ待ち</span></td><td><code>docs/plans/2026-12-04-ci-branch-protection.md</code>。PR #17 で dev へ、続けて dev → master。緊急時は ruleset を一時的に無効にする（手順は docs/log.md）。</td></tr>
+      <tr><td>CI・dev・ブランチ保護の整備</td><td><span class="tag t-run">master 待ち</span></td><td><code>docs/plans/2026-12-04-ci-branch-protection.md</code>。PR #17 で dev に入った（12-04）。master の前に、デプロイ時点のリファクタリング（<code>feat/refactor-2026-12</code>、別セッション）とセキュリティチェックを行う。緊急時は ruleset を一時的に無効にする（手順は docs/log.md）。</td></tr>
+      <tr><td>dev の branch deploy に noindex がない</td><td><span class="tag t-warn">小</span></td><td><code>dev--ssc-blog.netlify.app</code> には <code>x-robots-tag: noindex</code> が付かない（Deploy Preview には付く）。canonical は本番を指すので害は小さい。</td></tr>
       <tr><td>既知の壊れた内部リンク 5 件</td><td><span class="tag t-warn">小</span></td><td>英語版メニューの <code>/en/portfolio</code>・<code>/en/page/about</code>（222 ページから）と古い記事の 3 件。<code>lychee.toml</code> で除外中。直したら除外を消す。</td></tr>
       <tr><td>rich vs browse の判定</td><td><span class="tag t-run">待ち</span></td><td>判定が出たら、負けたアームの扱いと Edge Function の VARIANTS を更新する。新アームのパスに 301 を足さないこと。</td></tr>
       <tr><td>ローカルの Hugo</td><td><span class="tag t-ok">解決</span></td><td>mise.toml で 0.142.0 extended を固定し、<code>hugo</code> がそのまま動く。submodule の取り忘れは CI のページ数の下限で止まる。</td></tr>

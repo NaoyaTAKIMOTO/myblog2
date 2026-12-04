@@ -139,10 +139,10 @@
 - [x] 5. `ci.yml` を書く。ページ数の下限チェックが、テーマなしのビルドで落ちることを確かめて出力を貼る
 - [x] 6. lychee の既知の壊れたリンクを測り、除外の扱いを決める(件数を `docs/log.md` に記録)
 - [x] 7. `e2e.yml` を書き、PR で `build` と `e2e` が緑になることを確かめる
-- [ ] 8. `dev` を作る。Netlify の branch deploy の手順をユーザーに渡し、有効にしてもらう(作成と設定は済み。`dev--ssc-blog.netlify.app` の表示は、dev への最初のマージの後に確かめる)
+- [x] 8. `dev` を作る。Netlify の branch deploy の手順をユーザーに渡し、有効にしてもらう(`dev--ssc-blog.netlify.app` が表示されることを、#17 のマージ後に確かめた)
 - [x] 9. ruleset を作る(`master`・`dev`)。チェックが落ちた PR がマージできないことを確かめる
 - [x] 10. マージ方式をマージコミットだけにする
-- [ ] 11. `docs/log.md` と `docs/status.html` を更新する。PR を `dev` へ出し、承認後にマージ。続けて `dev` → `master`
+- [ ] 11. `docs/log.md` と `docs/status.html` を更新する。PR を `dev` へ出し、承認後にマージ。続けて `dev` → `master`(dev へは #17 で済み。master の前に、デプロイ時点のリファクタリングを別セッションで行う)
 
 ## 決めてほしいこと(2026-12-04 にすべて「案のとおり」で合意)
 
@@ -244,3 +244,10 @@ revert して、build・e2e とも緑に戻った。
   1 failed
   17 passed (8.0s)
 ```
+
+### 2026-12-04 dev へのマージ
+
+- ユーザーの承認(「マージして良い」)を得て、PR #17 をマージコミット `04c0c1b` で dev に入れた。feat ブランチは自動で消えた。
+- dev への push で CI(build)が緑。`https://dev--ssc-blog.netlify.app/` が 200 を返し、`/x-fav-ab/` は 302 で `/lp/x-fav-rich/?arm=lp-rich&ct=xfg-lprich` へ飛んだ(完了条件 3)。
+- dev の branch deploy には `x-robots-tag: noindex` が付かない(Deploy Preview には付く)。canonical は本番を指すので害は小さい。この計画の範囲外の課題として `docs/status.html` に載せた。
+- dev → master の前に、共通ルールの「デプロイ時点」の手順がある。`docs/log.md` にリファクタリングの記録がないため、先に `feat/refactor-2026-12` でリファクタリングを行う。ユーザーと相談し、目的が別なので別セッションに分けた。このセッションは、それが dev に入るのを待ってから、セキュリティチェック → dev の e2e → master への PR(承認後マージ)を行う。
