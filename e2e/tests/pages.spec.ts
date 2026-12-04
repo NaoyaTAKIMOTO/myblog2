@@ -20,11 +20,24 @@ test.describe("主要ページ", () => {
     });
   }
 
-  test("/sitemap.xml が 200 で記事を含む", async ({ request }) => {
+  // 多言語サイトなので /sitemap.xml は各言語のサイトマップへのインデックス
+  test("/sitemap.xml が 200 で、ja と en のサイトマップを指す", async ({ request }) => {
     const res = await request.get("/sitemap.xml");
     expect(res.status()).toBe(200);
-    expect(await res.text()).toContain("/post/20200613fasttext/");
+    const body = await res.text();
+    expect(body).toContain("<sitemapindex");
+    expect(body).toContain("/ja/sitemap.xml</loc>");
+    expect(body).toContain("/en/sitemap.xml</loc>");
   });
+
+  for (const lang of ["ja", "en"]) {
+    test(`/${lang}/sitemap.xml が 200 で記事を含む`, async ({ request }) => {
+      const res = await request.get(`/${lang}/sitemap.xml`);
+      expect(res.status()).toBe(200);
+      const prefix = lang === "en" ? "/en" : "";
+      expect(await res.text()).toContain(`${prefix}/post/20200613fasttext/</loc>`);
+    });
+  }
 });
 
 test.describe("アフィリエイトの広告表記", () => {
