@@ -1,7 +1,7 @@
 # CI・dev ブランチ・ブランチ保護の整備 計画書
 
 - 作成: 2026-12-04
-- 状態: **合意済み**(2026-12-04。「決めてほしいこと」はすべて案のとおり)
+- 状態: **完了**(2026-12-04 に合意、同日に master へ反映。「決めてほしいこと」はすべて案のとおり)
 - 作成したブランチ: `NaoyaTAKIMOTO/全体像の整理`(master `21a1a53` から)
 - 実装するブランチ: 合意後に、最新の master から `feat/ci-branch-protection` を作る
 
@@ -142,7 +142,7 @@
 - [x] 8. `dev` を作る。Netlify の branch deploy の手順をユーザーに渡し、有効にしてもらう(`dev--ssc-blog.netlify.app` が表示されることを、#17 のマージ後に確かめた)
 - [x] 9. ruleset を作る(`master`・`dev`)。チェックが落ちた PR がマージできないことを確かめる
 - [x] 10. マージ方式をマージコミットだけにする
-- [ ] 11. `docs/log.md` と `docs/status.html` を更新する。PR を `dev` へ出し、承認後にマージ。続けて `dev` → `master`(dev へは #17 で済み。master の前に、デプロイ時点のリファクタリングを別セッションで行う)
+- [x] 11. `docs/log.md` と `docs/status.html` を更新する。PR を `dev` へ出し、承認後にマージ。続けて `dev` → `master`(#17・#19 で dev へ、#20 で master へ。リファクタリングは別セッションの #18)
 
 ## 決めてほしいこと(2026-12-04 にすべて「案のとおり」で合意)
 
@@ -261,3 +261,11 @@ hugo_extended_0.142.0_linux-amd64.deb: FAILED
 shasum: WARNING: 1 computed checksum did NOT match
 tampered exit=1
 ```
+
+### 2026-12-04 master への反映(完了)
+
+- ユーザーの承認を得て、#19(セキュリティチェック)を dev に(`2025f7a`)、#20(dev → master)を master に(`57e865a`)、マージコミットで入れた。
+- dev → master の PR にも Deploy Preview(`deploy-preview-20`)が作られ、e2e が緑になった(最終レビューで「確かめていない」とした点)。
+- Netlify は本番のデプロイを GitHub に commit status で報告しない。そのため、本番の反映は配られている HTML で確かめた。旧 master(`8a3d4a3`)と新しいビルドで違う記事 2 ページについて、本番が新しいビルドとバイト単位で一致した。
+- 本番で `/x-fav/`・`/lp/x-fav-lp/`・`/lp/x-fav-simple/` が 301 で `/lp/x-fav-rich/`、`/x-fav-ab/` が 302 で振り分け先(`arm`・`ct` つき)、トップが 200。
+- 完了条件 1〜7 をすべて満たした。

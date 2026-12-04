@@ -60,7 +60,7 @@ footer { margin-top: 48px; color: var(--muted); font-size: .82rem; }
 <main>
   <h1>myblog2（サブカル科学研究会のブログ）全体像</h1>
   <p class="lead">Hugo + Beautiful Hugo のブログ本体と、自作アプリ（Refav、Inkfit など）の LP を同じリポジトリで運用している。</p>
-  <p class="lead">更新: 2026-12-04 ／ 基準: master <code>21a1a53</code>（PR #14 まで）／ CI 整備: <code>docs/plans/2026-12-04-ci-branch-protection.md</code>（実装済み、PR #17 で dev へ）</p>
+  <p class="lead">更新: 2026-12-04 ／ 基準: master <code>21a1a53</code>（PR #14 まで）／ CI 整備: <code>docs/plans/2026-12-04-ci-branch-protection.md</code>（完了、#20 で master へ）</p>
 
   <h2>数字で見る現状</h2>
   <div class="grid">
@@ -163,7 +163,7 @@ footer { margin-top: 48px; color: var(--muted); font-size: .82rem; }
   <table>
     <thead><tr><th>課題</th><th>重さ</th><th>内容</th></tr></thead>
     <tbody>
-      <tr><td>CI・dev・ブランチ保護の整備</td><td><span class="tag t-run">master 待ち</span></td><td><code>docs/plans/2026-12-04-ci-branch-protection.md</code>。PR #17 で dev に入った（12-04）。デプロイ時点のリファクタリング（#18）とセキュリティチェックを済ませた。dev → master の承認待ち。緊急時は ruleset を一時的に無効にする（手順は docs/log.md）。</td></tr>
+      <tr><td>CI・dev・ブランチ保護の整備</td><td><span class="tag t-ok">完了</span></td><td><code>docs/plans/2026-12-04-ci-branch-protection.md</code>。#17・#19 で dev、#20 で master に入った（12-04）。リファクタリングは #18。本番で 301・A/B・トップを確認。緊急時は ruleset を一時的に無効にする（手順は docs/log.md）。</td></tr>
       <tr><td>netlify-cli の脆弱性</td><td><span class="tag t-warn">小</span></td><td>ルートの開発依存（netlify-cli の配下）に 123 件（critical 3・high 78）。手元の <code>netlify dev</code> 用で、CI と本番では使わない。netlify-cli を上げるときに見直す。</td></tr>
       <tr><td>dev の branch deploy に noindex がない</td><td><span class="tag t-warn">小</span></td><td><code>dev--ssc-blog.netlify.app</code> には <code>x-robots-tag: noindex</code> が付かない（Deploy Preview には付く）。canonical は本番を指すので害は小さい。</td></tr>
       <tr><td>既知の壊れた内部リンク 5 件</td><td><span class="tag t-warn">小</span></td><td>英語版メニューの <code>/en/portfolio</code>・<code>/en/page/about</code>（222 ページから）と古い記事の 3 件。<code>lychee.toml</code> で除外中。直したら除外を消す。</td></tr>

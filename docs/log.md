@@ -128,3 +128,7 @@
   - 秘密情報: `gitleaks git --log-opts=origin/master..origin/dev` で 19 コミットを調べ、検出なし。
   - 認証・入力検証: ワークフローは `pull_request`(`pull_request_target` ではない)で、権限は `contents: read`(e2e は `statuses: read` も)だけ。`run:` に信頼できない入力を埋め込んでいない(head の SHA も env 経由)。Edge Function は cookie の値を `VARIANTS` で照合し、リダイレクト先は同じオリジンの固定パスなので、オープンリダイレクトにならない。
   - 直したもの: Hugo の .deb を、公式のリリースの `hugo_<版>_checksums.txt` と `sha256sum -c` で照らしてから入れる。手元で、正しい .deb は `OK`(exit 0)、1 バイト書き換えたものは `FAILED`(exit 1)になることを確かめた。Action はタグではなくコミットの SHA で固定した(タグの付け替えで中身が変わらないように)。
+- 2026-12-04: #19 を dev に(`2025f7a`)、#20(dev → master)を master に(`57e865a`)入れた。どちらもユーザーの承認後、マージコミットで。CI 整備の計画は完了。
+  - dev → master の PR にも Deploy Preview が作られ、e2e が緑になった。
+  - 本番の反映を待つのに、マージコミットの Netlify の commit status を待ったが、10 分たっても来なかった。原因の候補は (1) Netlify が本番のデプロイを GitHub に報告しない、(2) 本番のビルドが遅れている。commit status・check run・deployment を見ると、Netlify のものは 1 つもなかった((1))。そこで、旧 master と新しいビルドで違う記事 2 ページを選び、本番の HTML が新しいビルドとバイト単位で一致することで確かめた。比べるとき、旧版のビルドで themesDir の指定を誤ってビルドが失敗し、比較が無意味になった回があった。ページ数(1312)を見て気づき、やり直した。
+  - 本番で 301 の 3 本、`/x-fav-ab/` の 302、トップの 200 を確かめた(リダイレクトを追わない HEAD で 1 回ずつ。LP は読み込まないので計測には触れない)。
