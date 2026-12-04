@@ -150,8 +150,8 @@ footer { margin-top: 48px; color: var(--muted); font-size: .82rem; }
       <tr><td>Netlify Deploy Preview</td><td><span class="tag t-ok">あり</span></td><td>PR ごとに <code>deploy-preview-&lt;番号&gt;--ssc-blog.netlify.app</code>。noindex つき。Edge Function も動く（12-04 に確認）。</td></tr>
       <tr><td>dev ブランチ</td><td><span class="tag t-ok">あり</span></td><td>12-04 に master から作成。Netlify の branch deploy（<code>dev--ssc-blog.netlify.app</code>）は dev だけ有効。</td></tr>
       <tr><td>CI（GitHub Actions）</td><td><span class="tag t-ok">あり</span></td><td><code>.github/workflows/ci.yml</code>（ジョブ build）。PR（base が dev / master）と、dev / master への push で走る。</td></tr>
-      <tr><td>e2e</td><td><span class="tag t-ok">あり</span></td><td><code>.github/workflows/e2e.yml</code>（ジョブ e2e）。Deploy Preview を commit status で待ち、<code>e2e/</code> の Playwright 17 件（主要ページ・広告表記・LP・301・A/B）。301 を消すと落ちることを確認。</td></tr>
-      <tr><td>master / dev の保護</td><td><span class="tag t-ok">あり</span></td><td>ruleset「dev と master の保護」（定義は <code>docs/rulesets/protect-dev-master.json</code>）。PR 必須、build・e2e 必須、最新を取り込むまでマージ不可、削除と force push の禁止。e2e が落ちた PR は BLOCKED になることを確認。</td></tr>
+      <tr><td>e2e</td><td><span class="tag t-ok">あり</span></td><td><code>.github/workflows/e2e.yml</code>（ジョブ e2e）。Deploy Preview を commit status で待ち、<code>e2e/</code> の Playwright 18 件（主要ページ・広告表記・LP・301・A/B）。301 を消したとき、A/B を片方に固定したときに落ちることを確認。</td></tr>
+      <tr><td>master / dev の保護</td><td><span class="tag t-ok">あり</span></td><td>ruleset「dev の保護」「master の保護」（定義は <code>docs/rulesets/</code>）。PR 必須、build・e2e 必須、dev は最新を取り込むまでマージ不可（master には掛けない）、削除と force push の禁止。e2e が落ちた PR は BLOCKED になることを確認。</td></tr>
       <tr><td>PR のマージ方式</td><td><span class="tag t-ok">あり</span></td><td>squash と rebase を無効にし、マージコミットだけにした（ruleset でも merge だけ）。マージ後のブランチは自動で消える。</td></tr>
     </tbody>
   </table>

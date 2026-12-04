@@ -229,4 +229,18 @@ exit=2
 
 revert して、build・e2e とも緑に戻った。
 
-**9. ruleset**: 「dev と master の保護」(id 28722436)。`gh api .../rules/branches/dev` で、`required_status_checks` が `build,e2e`・`strict` が true、`pull_request` の `allowed_merge_methods` が `merge` だけであることを確かめた。master にも同じ 4 つのルールが掛かる。e2e が落ちた状態で PR #17 は `BLOCKED`(ドラフトを外した後)、緑に戻すと `CLEAN`。
+**9. ruleset**: 最初は「dev と master の保護」(id 28722436)を 1 つ作った。最終レビューの指摘で、「dev の保護」(28722436、strict あり)と「master の保護」(28722801、strict なし)に分けた(理由は `docs/log.md`)。以下は分ける前の確かめ。`gh api .../rules/branches/dev` で、`required_status_checks` が `build,e2e`・`strict` が true、`pull_request` の `allowed_merge_methods` が `merge` だけであることを確かめた。master にも同じ 4 つのルールが掛かる。e2e が落ちた状態で PR #17 は `BLOCKED`(ドラフトを外した後)、緑に戻すと `CLEAN`。
+
+**最終レビュー**: 指摘と格付けし直した結果は `docs/log.md` に書いた。直したのは 2 つ。
+
+- master の strict をやめ、ruleset を 2 つに分けた。`gh api .../rules/branches/<branch>` の結果は、`dev: … required_status_checks(strict=true,build+e2e)`、`master: … required_status_checks(strict=false,build+e2e)`。
+- A/B が両方のアームに振り分けるテストを足した。振り分けを常に rich に壊したコミットで、そのテストだけが落ちた。
+
+```
+  ✘  10 [chromium] › tests/redirects.spec.ts:60:3 › A/B の振り分け(/x-fav-ab/) › cookie なしで繰り返すと、両方のアームに振り分けられる (2.2s)
+    - Expected  - 1
+    + Received  + 0
+    -   "/lp/x-fav-browse/",
+  1 failed
+  17 passed (8.0s)
+```

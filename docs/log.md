@@ -66,7 +66,7 @@
   - **lychee の既知の壊れた内部リンクは 5 件**(222 ページから張られた英語版メニューの `/en/portfolio` と `/en/page/about`、古い記事の 3 件)。`lychee.toml` の `exclude` に入れ、新しく壊れたものだけを落とす。
     - プロトコル相対の外部 URL(`//af.moshimo.com/…` や共有ボタン)は、オフライン検査では `file://<ホスト>/…` と解釈されて約 2300 件の誤検出になる。`^file://[^/]` で除外した。
     - 英語版の 2 記事(`20200618blog-post_54`・`20210203sbert`)は、本文の Amazon ウィジェットの URL に空白があり(`amazon-adsystem. com`)、lychee が URL として解釈できずに落ちる。`exclude` では消せないので、`exclude_path` でページごと外した。記事を直したら外す。
-  - **ruleset は 1 つで `master` と `dev` の両方に掛ける**(`docs/rulesets/protect-dev-master.json`)。マージ方式は ruleset の `allowed_merge_methods` でも `merge` だけにする。
+  - **ruleset は 1 つで `master` と `dev` の両方に掛ける**(`docs/rulesets/protect-dev-master.json`)。→ 後でレビューの指摘を受けて 2 つに分けた(下の「最終レビュー」)。マージ方式は ruleset の `allowed_merge_methods` でも `merge` だけにする。
 - 確かめたこと:
   - `mise.toml` に `hugo-extended = "0.142.0"` を足す前は、`hugo version` が「No version is set for shim: hugo」で動かなかった。足した後は `hugo v0.142.0-…+extended darwin/arm64`。
   - テーマが空のビルド(`--themesDir` に空の `beautifulhugo/` を置く)は、hugo が成功して 7 ページだけを出し、`check_page_count.py` が exit 1 で落ちた。
@@ -84,6 +84,18 @@
 - ruleset「dev と master の保護」(id 28722436)を作った。e2e が落ちた状態(ドラフトを外した後)で PR #17 は `BLOCKED`、緑に戻すと `CLEAN` になった。実際にマージを試すことはしなかった(効いていなかったときに、承認なしで dev に入ってしまうため)。
 - 緊急時の手順(ruleset を一時的に外す):
   1. 共通ルールの hotfix の手順(main ではなく master から `hotfix/<テーマ>`、テストと e2e は省かない)で済むなら、ruleset は外さない。
-  2. どうしても外すときは、`gh api -X PUT repos/NaoyaTAKIMOTO/myblog2/rulesets/28722436 -f enforcement=disabled` で無効にする(GitHub の Settings → Rules → Rulesets からでもよい)。
-  3. 作業が済んだら `-f enforcement=active` で戻し、外した理由と期間をこのファイルに書く。消してしまったら `gh api -X POST repos/NaoyaTAKIMOTO/myblog2/rulesets --input docs/rulesets/protect-dev-master.json` で作り直せる。
+  2. どうしても外すときは、`gh api -X PUT repos/NaoyaTAKIMOTO/myblog2/rulesets/<id> -f enforcement=disabled` で無効にする(dev は 28722436、master は 28722801。`enforcement` だけを送ってもルールは消えないことを確かめた)(GitHub の Settings → Rules → Rulesets からでもよい)。
+  3. 作業が済んだら `-f enforcement=active` で戻し、外した理由と期間をこのファイルに書く。消してしまったら `gh api -X POST repos/NaoyaTAKIMOTO/myblog2/rulesets --input docs/rulesets/protect-dev.json`(master は `protect-master.json`)で作り直せる。
+- 最終レビュー(新しいコンテキストのサブエージェントにブランチ全体を見てもらった)。指摘を「出荷したら使う人が何を被るか」で格付けし直した:
+  - **直した: master の strict**。master へのマージは毎回マージコミットを作り、それが dev に入らない。そのため 2 回目以降の dev → master の PR は「古い」と判定される。dev には直接 push できないので、リリースのたびに master → dev の PR が 1 本余計に要る。共通ルールが「最新を取り込むまでマージ不可」を求めているのは dev だけなので、ruleset を「dev の保護」(28722436、strict あり)と「master の保護」(28722801、strict なし)に分けた。計画の完了条件 4 は両方に掛ける書き方だったが、上位の共通ルールに合わせた。外れたときの代償: master への PR が、最新の master を取り込まないままでもマージできる(dev → master と hotfix しか通らないので、実害は小さい)。
+  - **直した: A/B が片方のアームに固定されても e2e が通る**(レビューでは Minor。広告の A/B が黙って無効になるので Important に上げた)。cookie なしで最大 20 回振り分け、両方のアームが出ることを確かめるテストを足した。振り分けを常に rich にしたコミット(`7a39b72`、run 47271664461)で、そのテストだけが落ちた(`- "/lp/x-fav-browse/"`、17 passed / 1 failed)。revert して緑に戻した。
+  - **後回し(Minor)**:
+    - e2e は `deploy-preview-N` の別名 URL を見るので、古い実行を再実行したときや、Netlify のビルドが前後したときに、別のコミットの内容を確かめてしまうことがある。
+    - Deploy Preview を待つ間に `gh api` が一度でも失敗すると、e2e のジョブが落ちる(再実行で直る)。
+    - リダイレクトのテストはパスしか見ておらず、`Location` のホストは確かめていない。
+    - 失敗したときに trace やスクリーンショットを残していない。
+    - head のコミットメッセージに `[skip ci]` があると、必須チェックが報告されず、PR が止まる。もう一度 push すれば動く。
+    - Hugo の .deb のチェックサムを確かめていない。Action をコミットの SHA で固定していない(デプロイ時点のセキュリティチェックで見る)。
+  - 範囲外: ルートの未追跡の `pnpm-workspace.yaml`(pnpm 11 が `allowBuilds` の未決定時に作ったもの)。このセッションで作ったものではないので触らない。
+  - 確かめていないこと: dev → master の PR にも Deploy Preview が作られるか(master は本番ブランチなので作られるはず)。最初の dev → master の PR で確かめる。
 - 2026-12-04: PR #3(`feat/refav-rich-visual-cta`)は、別のセッションが今の状況に合わないため閉じた(理由は PR のコメント)。ブランチは残した。
