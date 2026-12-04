@@ -127,7 +127,7 @@
 - [x] 4. 実装: affiliate-rel partial(本文・目次・一覧) → disclosure partial(記事・一覧) → JS → LinkSwitch の削除(レンダーフックは作らないことにした。進捗欄を参照)
 - [x] 5. 全テストが通ることを確かめる。代表の記事(Markdown の Amazon、もしもの HTML、VC、英語版)を `hugo serve` で目で見てスクリーンショットを撮る
 - [x] 6. `lastmod` が変わらないことを確かめる(sitemap の比較)
-- [x] 7. `docs/log.md` と `docs/status.html` を更新し、最新の `master` に追いついてから PR を出す(#14、ユーザーの承認待ち)
+- [x] 7. `docs/log.md` と `docs/status.html` を更新し、最新の `master` に追いついてから PR を出す(#14。ユーザーの承認を得て 2026-12-04 にマージした)
 
 ## リスクと対策
 
@@ -222,3 +222,13 @@ FAILED (failures=1)
 - `git diff origin/master --name-only -- content/` は 0 件だった。
 - JS で描画されるもしもかんたんリンク(`post/blog-post_29/`)をヘッドレス Chrome で描画した。アフィリエイトのリンク 9 件すべてに `rel="sponsored"` が付いていた。
 - 目視: 日本語(Amazon と VC、もしもの HTML、もしもかんたんリンク)、英語版、一覧ページ(`page/14/`)、スマホ幅でスクリーンショットを撮った。スマホ幅で右側が切れるのは `master` でも同じで、今回の変更とは関係ない。
+
+### 2026-12-04 マージと本番での確認
+
+- PR #14 を、ユーザーの承認を得てマージコミット `21a1a53` でマージした。Netlify の本番デプロイは約 45 秒で反映された。
+- 本番の `https://www.subcul-science.com` で、次のことを確かめた。
+  - `/post/20220301setsuyaku-rakutenmomobile/` に、Amazon の開示文と `rel="nofollow sponsored"`(2 か所)が出ている。
+  - `/en/post/20210607subcul/` に「Ad / PR」と「As an Amazon Associate」が出ている。
+  - `/css/affiliate.css` と `/js/affiliate-rel.js` は、どちらも 200 を返す。
+  - トップページに `vcdal.js` は残っていない。
+- 完了条件 1〜5 をすべて満たしたので、このセッションを終える。
