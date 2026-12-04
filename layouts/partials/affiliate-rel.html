@@ -5,11 +5,7 @@
   使い方: {{ partial "affiliate-rel.html" .Content }}
 */ -}}
 {{- $html := string . -}}
-{{- $pats := slice -}}
-{{- range site.Data.affiliate.patterns -}}
-  {{- $pats = $pats | append . -}}
-{{- end -}}
-{{- $re := delimit $pats "|" -}}
+{{- $re := partial "affiliate-pattern.html" . -}}
 {{- if findRE $re $html 1 -}}
   {{- range uniq (findRE `<a\s[^>]*>` $html) -}}
     {{- $tag := . -}}
