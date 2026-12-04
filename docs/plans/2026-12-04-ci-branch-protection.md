@@ -251,3 +251,13 @@ revert して、build・e2e とも緑に戻った。
 - dev への push で CI(build)が緑。`https://dev--ssc-blog.netlify.app/` が 200 を返し、`/x-fav-ab/` は 302 で `/lp/x-fav-rich/?arm=lp-rich&ct=xfg-lprich` へ飛んだ(完了条件 3)。
 - dev の branch deploy には `x-robots-tag: noindex` が付かない(Deploy Preview には付く)。canonical は本番を指すので害は小さい。この計画の範囲外の課題として `docs/status.html` に載せた。
 - dev → master の前に、共通ルールの「デプロイ時点」の手順がある。`docs/log.md` にリファクタリングの記録がないため、先に `feat/refactor-2026-12` でリファクタリングを行う。ユーザーと相談し、目的が別なので別セッションに分けた。このセッションは、それが dev に入るのを待ってから、セキュリティチェック → dev の e2e → master への PR(承認後マージ)を行う。
+
+### 2026-12-04 デプロイ時点のセキュリティチェック
+
+リファクタリング(PR #18)が dev に入った後に行った。結果は `docs/log.md`。直したのは、Hugo の .deb のチェックサムの検証と、Action の SHA での固定の 2 つ(最終レビューで後回しにした Minor)。チェックサムの検証が、書き換えた .deb で落ちることを手元で確かめた。
+
+```
+hugo_extended_0.142.0_linux-amd64.deb: FAILED
+shasum: WARNING: 1 computed checksum did NOT match
+tampered exit=1
+```
