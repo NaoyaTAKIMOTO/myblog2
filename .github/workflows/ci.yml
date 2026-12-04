@@ -1,0 +1,66 @@
+# ビルドと、ビルド出力に対する検査。ジョブ名 build は ruleset の必須チェック。
+name: CI
+
+on:
+  pull_request:
+    branches: [dev, master]
+  push:
+    branches: [dev, master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # netlify.toml の HUGO_VERSION、mise.toml と揃える
+  HUGO_VERSION: 0.142.0
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # テーマ(themes/beautifulhugo)は submodule。取り忘れると 7 ページで「成功」する
+          submodules: recursive
+
+      - name: Hugo を入れる
+        # 公式のリリースのチェックサムと照らしてから入れる(合わなければ sha256sum が落とす)
+        working-directory: ${{ runner.temp }}
+        run: |
+          base="https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}"
+          deb="hugo_extended_${HUGO_VERSION}_linux-amd64.deb"
+          curl -fsSL -O "${base}/${deb}" -O "${base}/hugo_${HUGO_VERSION}_checksums.txt"
+          grep " ${deb}\$" "hugo_${HUGO_VERSION}_checksums.txt" | sha256sum -c -
+          sudo dpkg -i "${deb}"
+          hugo version
+
+      - name: ビルド
+        run: hugo --destination public --printPathWarnings
+
+      - name: ページ数の下限
+        run: python3 scripts/check_page_count.py public
+
+      - name: 単体テスト
+        run: python3 -m unittest discover -v tests
+
+      - name: アフィリエイト表記の検査
+        run: python3 scripts/check_affiliate.py public
+
+      - name: 内部リンクの検査
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          lycheeVersion: v0.24.2
+          # 本番の絶対 URL(baseURL)は public/ に向け直して、ローカルのファイルとして見る
+          args: >-
+            --config lychee.toml
+            --no-progress
+            --root-dir ${{ github.workspace }}/public
+            --remap '^https?://(www\.)?subcul-science\.com/(.*)$ file://${{ github.workspace }}/public/$2'
+            '${{ github.workspace }}/public/**/*.html'
+          fail: true
+          jobSummary: true

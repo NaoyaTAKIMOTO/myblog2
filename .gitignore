@@ -12,6 +12,7 @@
 *.vsix
 .DS_Store
 .*
+!.github/
 public/
 report/
 link-candidates.md
@@ -21,3 +22,6 @@ node_modules/
 .netlify/
 deno.lock
 __pycache__/
+# e2e(Playwright)の出力
+e2e/test-results/
+e2e/playwright-report/

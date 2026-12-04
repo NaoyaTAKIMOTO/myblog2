@@ -56,3 +56,75 @@
   - 残したのは、開いた PR がある `feat/refav-rich-visual-cta`(#3)と `feat/affiliate-disclosure-done`(#15)。
   - PR #15(アフィリエイトの完了記録)も `docs/log.md` と `docs/status.html` を変えていた。このブランチを #15 の上に載せ、競合をこちらで解いた。
   - 実装は、共通ルールのセッションの分け方に従い、最新の master から Orca のワークツリー `feat/ci-branch-protection` を作って別セッションに引き継ぐ。
+
+## 2026-12-04 CI・dev・ブランチ保護の整備(feat/ci-branch-protection)
+
+- 計画: `docs/plans/2026-12-04-ci-branch-protection.md`(合意済み)。進捗はそちらのチェックリストに書く。
+- 判断:
+  - **e2e は `e2e/` の独立した pnpm パッケージにした**(計画はルートの `package.json` に足す案)。ルートは netlify-cli を抱えていて、pnpm 11 ではビルドスクリプトの許可(`allowBuilds`)を決めないと install が止まる。CI で netlify-cli ごと入れるのは遅く、壊れやすい。`e2e/pnpm-workspace.yaml` でルートから切り離し、Playwright だけを入れる。外れたときの代償: 依存の置き場所が 2 つになる。
+  - **Hugo は公式の .deb を直接取る**(`peaceiris/actions-hugo` は使わない)。Hugo の公式ドキュメントの GitHub Actions の例と同じ形で、依存の Action を 1 つ減らせる。
+  - **lychee の既知の壊れた内部リンクは 5 件**(222 ページから張られた英語版メニューの `/en/portfolio` と `/en/page/about`、古い記事の 3 件)。`lychee.toml` の `exclude` に入れ、新しく壊れたものだけを落とす。
+    - プロトコル相対の外部 URL(`//af.moshimo.com/…` や共有ボタン)は、オフライン検査では `file://<ホスト>/…` と解釈されて約 2300 件の誤検出になる。`^file://[^/]` で除外した。
+    - 英語版の 2 記事(`20200618blog-post_54`・`20210203sbert`)は、本文の Amazon ウィジェットの URL に空白があり(`amazon-adsystem. com`)、lychee が URL として解釈できずに落ちる。`exclude` では消せないので、`exclude_path` でページごと外した。記事を直したら外す。
+  - **ruleset は 1 つで `master` と `dev` の両方に掛ける**(`docs/rulesets/protect-dev-master.json`)。→ 後でレビューの指摘を受けて 2 つに分けた(下の「最終レビュー」)。マージ方式は ruleset の `allowed_merge_methods` でも `merge` だけにする。
+- 確かめたこと:
+  - `mise.toml` に `hugo-extended = "0.142.0"` を足す前は、`hugo version` が「No version is set for shim: hugo」で動かなかった。足した後は `hugo v0.142.0-…+extended darwin/arm64`。
+  - テーマが空のビルド(`--themesDir` に空の `beautifulhugo/` を置く)は、hugo が成功して 7 ページだけを出し、`check_page_count.py` が exit 1 で落ちた。
+  - lychee に壊れたリンク(相対パスと本番の絶対 URL の 2 本)を足すと exit 2 で落ちた。足さなければ exit 0。
+- 失敗と試行錯誤:
+  - `.gitignore` の `.*` が `.github/` も無視していた。`!.github/` を足した。
+  - 最初の push が「refusing to allow an OAuth App to create or update workflow … without `workflow` scope」で拒否された。gh のトークンのスコープが `gist`・`read:org`・`repo` だけのため。ユーザーにスコープの追加を頼んだ。
+  - 手元(mq)の e2e は、マシン全体を使う別のジョブの後ろで待ったままになった。e2e の本筋は GitHub Actions なので、待たずに先へ進めた。
+- `dev` を master(`8a3d4a3`)から作った。
+- ユーザーが `gh auth refresh -s workflow` と Netlify の `dev` の branch deploy を済ませた。push し、PR #17 を `dev` 向けに出した(Deploy Preview は dev 向けの PR でも作られた)。
+- 失敗と試行錯誤(続き):
+  - e2e の「Playwright を入れる」が 10 分を超えて止まった。原因の候補は (1) pnpm install がビルドスクリプトの許可待ちで止まる、(2) `--with-deps` の apt-get が遅い、(3) ブラウザのダウンロードが遅い、の 3 つ。手元で `CI=true pnpm install --frozen-lockfile` を再現すると 0.3 秒で終わり (1) は外れた。実行を取り消してログを見ると、Azure の apt ミラーから 35MB のフォントなどを取るのに 10 分以上かかっていた((2))。ヘッドレスの Chromium に要るライブラリはランナーに入っているので、`--with-deps` をやめて `--only-shell` にした。以後、e2e のジョブは 40〜50 秒。
+  - sitemap の e2e が落ちた。多言語サイトなので `/sitemap.xml` は `/ja/` と `/en/` のサイトマップへのインデックスで、記事はそれぞれの言語のサイトマップにある。テストの誤りだったので、インデックスと各言語を分けて確かめる形に直した(新しく書いたテストで、既存のテストを緩めたのではない)。
+- e2e が落ちることの確認: `netlify.toml` から `/lp/x-fav-simple/` の 301 を消したコミット(`dedfbdc`)で、そのテストだけが `Expected: 301 / Received: 200` で落ちた(16 passed / 1 failed)。revert して緑に戻った。
+- ruleset「dev と master の保護」(id 28722436)を作った。e2e が落ちた状態(ドラフトを外した後)で PR #17 は `BLOCKED`、緑に戻すと `CLEAN` になった。実際にマージを試すことはしなかった(効いていなかったときに、承認なしで dev に入ってしまうため)。
+- 緊急時の手順(ruleset を一時的に外す):
+  1. 共通ルールの hotfix の手順(main ではなく master から `hotfix/<テーマ>`、テストと e2e は省かない)で済むなら、ruleset は外さない。
+  2. どうしても外すときは、`gh api -X PUT repos/NaoyaTAKIMOTO/myblog2/rulesets/<id> -f enforcement=disabled` で無効にする(dev は 28722436、master は 28722801。`enforcement` だけを送ってもルールは消えないことを確かめた)(GitHub の Settings → Rules → Rulesets からでもよい)。
+  3. 作業が済んだら `-f enforcement=active` で戻し、外した理由と期間をこのファイルに書く。消してしまったら `gh api -X POST repos/NaoyaTAKIMOTO/myblog2/rulesets --input docs/rulesets/protect-dev.json`(master は `protect-master.json`)で作り直せる。
+- 最終レビュー(新しいコンテキストのサブエージェントにブランチ全体を見てもらった)。指摘を「出荷したら使う人が何を被るか」で格付けし直した:
+  - **直した: master の strict**。master へのマージは毎回マージコミットを作り、それが dev に入らない。そのため 2 回目以降の dev → master の PR は「古い」と判定される。dev には直接 push できないので、リリースのたびに master → dev の PR が 1 本余計に要る。共通ルールが「最新を取り込むまでマージ不可」を求めているのは dev だけなので、ruleset を「dev の保護」(28722436、strict あり)と「master の保護」(28722801、strict なし)に分けた。計画の完了条件 4 は両方に掛ける書き方だったが、上位の共通ルールに合わせた。外れたときの代償: master への PR が、最新の master を取り込まないままでもマージできる(dev → master と hotfix しか通らないので、実害は小さい)。
+  - **直した: A/B が片方のアームに固定されても e2e が通る**(レビューでは Minor。広告の A/B が黙って無効になるので Important に上げた)。cookie なしで最大 20 回振り分け、両方のアームが出ることを確かめるテストを足した。振り分けを常に rich にしたコミット(`7a39b72`、run 47271664461)で、そのテストだけが落ちた(`- "/lp/x-fav-browse/"`、17 passed / 1 failed)。revert して緑に戻した。
+  - **後回し(Minor)**:
+    - e2e は `deploy-preview-N` の別名 URL を見るので、古い実行を再実行したときや、Netlify のビルドが前後したときに、別のコミットの内容を確かめてしまうことがある。
+    - Deploy Preview を待つ間に `gh api` が一度でも失敗すると、e2e のジョブが落ちる(再実行で直る)。
+    - リダイレクトのテストはパスしか見ておらず、`Location` のホストは確かめていない。
+    - 失敗したときに trace やスクリーンショットを残していない。
+    - head のコミットメッセージに `[skip ci]` があると、必須チェックが報告されず、PR が止まる。もう一度 push すれば動く。
+    - Hugo の .deb のチェックサムを確かめていない。Action をコミットの SHA で固定していない(デプロイ時点のセキュリティチェックで見る)。
+  - 範囲外: ルートの未追跡の `pnpm-workspace.yaml`(pnpm 11 が `allowBuilds` の未決定時に作ったもの)。このセッションで作ったものではないので触らない。
+  - 確かめていないこと: dev → master の PR にも Deploy Preview が作られるか(master は本番ブランチなので作られるはず)。最初の dev → master の PR で確かめる。
+- 2026-12-04: PR #3(`feat/refav-rich-visual-cta`)は、別のセッションが今の状況に合わないため閉じた(理由は PR のコメント)。ブランチは残した。
+
+## 2026-12-04 デプロイ時点のリファクタリング(feat/refactor-2026-12)
+
+- **リファクタリングの実施日: 2026-12-04**(次回の「1 か月以上たったか」はこの日から数える)
+- 計画: `docs/plans/2026-12-04-refactor.md`(範囲 A〜G はユーザーと合意済み)。確かめたことの詳細は計画書の進捗欄。
+- 行ったこと:
+  - アフィリエイトの正規表現の組み立てを `layouts/partials/affiliate-pattern.html` に 1 本化した(`affiliate-rel.html` と `assets/js/affiliate-rel.js` が同じ組み立てをしていた)。Python 側は `Config.mentions_affiliate` にまとめた。
+  - `check_affiliate.py`: `vcdal.js` と表示件数を定数に、`<script>` の src と中身の判定を `_scan_script` 1 つに。
+  - `single.html`: 関連記事の `where` を 2 回計算し `Scratch` で受け渡していたのを、変数 1 つに。目次の `33` に名前と理由を付けた。
+  - `x-fav-ab.ts`: アームごとの arm と ct の 2 つの表を 1 つに。e2e のアームの取り出しを `helpers.ts` の `variantOf` に。
+  - `head_custom.html` のテーマのひな形のコメントを消した。Hugo のバージョンが 3 か所で揃っていることの単体テストを足した。
+- 判断:
+  - 挙動を変えないことは、変更前の dev のビルド出力と比べて確かめた(ゴールデンマスター)。空白だけの違いは許した(`<pre>` の中には及ばない場所だけ)。
+  - `config.toml` の古い `pygments*` 設定や `[Author]` のダミー値は、出力が変わりうるので範囲外にした。
+- 失敗と試行錯誤:
+  - 最初の比較で 1 ページが内容まで違った。同じソースを 4 回ビルドすると、見出しの id に入るショートコードの仮 ID が毎回変わることがわかった(2 ページ)。リファクタリングとは無関係なので、比較ではこの ID を伏せた。
+  - 目次の `33` のコメントに最初「33 文字以下」と書いたが、実測すると空の目次は 32 文字だったので直した。
+  - スクラッチの Hugo サイトで `hugo` を呼ぶと、mise の shim がリポジトリの外ではバージョンを決められずに失敗した。`mise which hugo` の実体を使った。
+
+## 2026-12-04 CI 整備の続き: dev へのマージと master へ(feat/ci-branch-protection-docs)
+
+- 2026-12-04: ユーザーの承認を得て PR #17 を dev にマージした(`04c0c1b`)。dev の branch deploy(`dev--ssc-blog.netlify.app`)が表示されることを確かめた。ただし、Deploy Preview と違って `x-robots-tag: noindex` が付かない。
+- 2026-12-04: dev → master の前に、デプロイ時点のリファクタリングが要る(このファイルにリファクタリングの記録がない)。ユーザーと相談し、別セッション(`feat/refactor-2026-12`)に分けた。CI 整備のセッションは、それが dev に入るのを待って、セキュリティチェックと master へのマージに進む。
+- 2026-12-04: PR #18(リファクタリング)が dev に入った(`2c48084`)ので、このブランチを最新の dev へリベースした。`docs/log.md` の末尾が両方で追記されて競合したので、両方の節を残した。
+- 2026-12-04: デプロイ時点のセキュリティチェック(master..dev の差分、29 ファイル)。
+  - 依存の脆弱性: `e2e/` は `pnpm audit` で 0 件。ルートは本番の依存(`--prod`)が 0 件。開発の依存は 123 件(critical 3・high 78)あるが、すべて netlify-cli(手元の `netlify dev` 用)の配下で、CI でも本番でも使っていない。今回の差分で増えたものでもないので、課題として残す。
+  - 秘密情報: `gitleaks git --log-opts=origin/master..origin/dev` で 19 コミットを調べ、検出なし。
+  - 認証・入力検証: ワークフローは `pull_request`(`pull_request_target` ではない)で、権限は `contents: read`(e2e は `statuses: read` も)だけ。`run:` に信頼できない入力を埋め込んでいない(head の SHA も env 経由)。Edge Function は cookie の値を `VARIANTS` で照合し、リダイレクト先は同じオリジンの固定パスなので、オープンリダイレクトにならない。
+  - 直したもの: Hugo の .deb を、公式のリリースの `hugo_<版>_checksums.txt` と `sha256sum -c` で照らしてから入れる。手元で、正しい .deb は `OK`(exit 0)、1 バイト書き換えたものは `FAILED`(exit 1)になることを確かめた。Action はタグではなくコミットの SHA で固定した(タグの付け替えで中身が変わらないように)。

@@ -60,7 +60,7 @@ footer { margin-top: 48px; color: var(--muted); font-size: .82rem; }
 <main>
   <h1>myblog2（サブカル科学研究会のブログ）全体像</h1>
   <p class="lead">Hugo + Beautiful Hugo のブログ本体と、自作アプリ（Refav、Inkfit など）の LP を同じリポジトリで運用している。</p>
-  <p class="lead">更新: 2026-12-04 ／ 基準: master <code>21a1a53</code>（PR #14 まで）／ CI 整備: <code>docs/plans/2026-12-04-ci-branch-protection.md</code>（合意済み、別セッションで実装中）</p>
+  <p class="lead">更新: 2026-12-04 ／ 基準: master <code>21a1a53</code>（PR #14 まで）／ CI 整備: <code>docs/plans/2026-12-04-ci-branch-protection.md</code>（実装済み、PR #17 で dev へ）</p>
 
   <h2>数字で見る現状</h2>
   <div class="grid">
@@ -71,13 +71,13 @@ footer { margin-top: 48px; color: var(--muted); font-size: .82rem; }
   </div>
 
   <h2>システム構成</h2>
-  <div class="lane-title">ブログの公開経路（点線は計画中）</div>
+  <div class="lane-title">ブログの公開経路</div>
   <div class="flow">
     <div class="node"><b>feat ブランチ</b><small>content/ · layouts/ · static/<br>themes/beautifulhugo（submodule）</small></div>
     <div class="arrow">→</div>
-    <div class="node plan"><b>PR → dev</b><small>build・unittest・リンク検査<br>Deploy Preview に e2e</small></div>
+    <div class="node"><b>PR → dev → master</b><small>必須チェック: build（ビルド・unittest・リンク検査）<br>e2e（Deploy Preview に Playwright）</small></div>
     <div class="arrow">→</div>
-    <div class="node"><b>master</b><small>push で Netlify が自動デプロイ<br><code>hugo</code> v0.142.0</small></div>
+    <div class="node"><b>master</b><small>push で Netlify が自動デプロイ<br><code>hugo</code> v0.142.0（mise.toml で固定）</small></div>
     <div class="arrow">→</div>
     <div class="node"><b>www.subcul-science.com</b><small>ja はルート、en は /en/<br>hreflang・言語切替つき</small></div>
   </div>
@@ -130,14 +130,16 @@ footer { margin-top: 48px; color: var(--muted); font-size: .82rem; }
     <li><span class="d">2026-11-28</span>Inkfit 事前登録 LP（#9・#10）。</li>
     <li><span class="d">2026-12-01</span>image2CAD 記事から図面 3D 化相談への導線（#11）、Misskey ガイド（#12）。</li>
     <li><span class="d">2026-12-03</span>タイトル・canonical・sitemap の修正（#13）。</li>
-    <li><span class="d">2026-12-04</span>アフィリエイト表記（#14）。初めてテスト（unittest と全ページ検査）が入った。CI 整備の計画を作成。← いまここ</li>
+    <li><span class="d">2026-12-04</span>アフィリエイト表記（#14）。初めてテスト（unittest と全ページ検査）が入った。CI 整備の計画を作成。</li>
+    <li><span class="d">2026-12-04</span>CI（build・e2e）、<code>dev</code>、ruleset、マージコミットだけのマージ方式を整備（#17）。← いまここ</li>
+    <li><span class="d">2026-12-04</span>デプロイ時点のリファクタリング（<code>feat/refactor-2026-12</code>）。ビルド出力は dev と空白以外で一致。</li>
   </ul>
   </div>
 
   <h2>開発運用の整備状況（共通作業ルールとの差）</h2>
   <div class="card">
-    <div>整っている項目: 4 / 9</div>
-    <div class="bar"><span style="width:44%"></span></div>
+    <div>整っている項目: 9 / 9</div>
+    <div class="bar"><span style="width:100%"></span></div>
   </div>
   <div class="tbl" style="margin-top:12px">
   <table>
@@ -145,13 +147,13 @@ footer { margin-top: 48px; color: var(--muted); font-size: .82rem; }
     <tbody>
       <tr><td>docs/status.html（この図）</td><td><span class="tag t-ok">あり</span></td><td>#14 の進捗図と、全体像の図をここに 1 枚にまとめた（2026-12-04）。</td></tr>
       <tr><td>docs/log.md・docs/plans/</td><td><span class="tag t-ok">あり</span></td><td>#14 で作られた。</td></tr>
-      <tr><td>単体・結合テスト</td><td><span class="tag t-ok">一部</span></td><td><code>tests/</code>（unittest）と <code>scripts/check_affiliate.py</code>。対象はアフィリエイト表記だけ。</td></tr>
+      <tr><td>単体・結合テスト</td><td><span class="tag t-ok">あり</span></td><td><code>tests/</code>（unittest 27 件）、<code>scripts/check_affiliate.py</code>、<code>scripts/check_page_count.py</code>（1000 ページ未満で落とす）、lychee の内部リンク検査。CI の build で走る。</td></tr>
       <tr><td>Netlify Deploy Preview</td><td><span class="tag t-ok">あり</span></td><td>PR ごとに <code>deploy-preview-&lt;番号&gt;--ssc-blog.netlify.app</code>。noindex つき。Edge Function も動く（12-04 に確認）。</td></tr>
-      <tr><td>dev ブランチ</td><td><span class="tag t-ng">なし</span></td><td>feat → master へ直接 PR している。→ 計画あり</td></tr>
-      <tr><td>CI（GitHub Actions）</td><td><span class="tag t-ng">なし</span></td><td>.github/ がない。テストは手元でしか走っていない。→ 計画あり</td></tr>
-      <tr><td>e2e</td><td><span class="tag t-ng">なし</span></td><td>リダイレクト・A/B の振り分けを自動で確かめるものがない。→ 計画あり</td></tr>
-      <tr><td>master / dev の保護</td><td><span class="tag t-ng">なし</span></td><td>公開リポジトリなので ruleset が使える（API で確認済み）。→ 計画あり</td></tr>
-      <tr><td>PR のマージ方式</td><td><span class="tag t-warn">ずれ</span></td><td>ルールはマージコミットだけ。今は squash（#7・#8・#11〜#13）と merge が混ざっている。→ 計画あり</td></tr>
+      <tr><td>dev ブランチ</td><td><span class="tag t-ok">あり</span></td><td>12-04 に master から作成。Netlify の branch deploy（<code>dev--ssc-blog.netlify.app</code>）は dev だけ有効。</td></tr>
+      <tr><td>CI（GitHub Actions）</td><td><span class="tag t-ok">あり</span></td><td><code>.github/workflows/ci.yml</code>（ジョブ build）。PR（base が dev / master）と、dev / master への push で走る。</td></tr>
+      <tr><td>e2e</td><td><span class="tag t-ok">あり</span></td><td><code>.github/workflows/e2e.yml</code>（ジョブ e2e）。Deploy Preview を commit status で待ち、<code>e2e/</code> の Playwright 18 件（主要ページ・広告表記・LP・301・A/B）。301 を消したとき、A/B を片方に固定したときに落ちることを確認。</td></tr>
+      <tr><td>master / dev の保護</td><td><span class="tag t-ok">あり</span></td><td>ruleset「dev の保護」「master の保護」（定義は <code>docs/rulesets/</code>）。PR 必須、build・e2e 必須、dev は最新を取り込むまでマージ不可（master には掛けない）、削除と force push の禁止。e2e が落ちた PR は BLOCKED になることを確認。</td></tr>
+      <tr><td>PR のマージ方式</td><td><span class="tag t-ok">あり</span></td><td>squash と rebase を無効にし、マージコミットだけにした（ruleset でも merge だけ）。マージ後のブランチは自動で消える。</td></tr>
     </tbody>
   </table>
   </div>
@@ -161,14 +163,18 @@ footer { margin-top: 48px; color: var(--muted); font-size: .82rem; }
   <table>
     <thead><tr><th>課題</th><th>重さ</th><th>内容</th></tr></thead>
     <tbody>
-      <tr><td>CI・dev・ブランチ保護の整備</td><td><span class="tag t-run">実装中</span></td><td><code>docs/plans/2026-12-04-ci-branch-protection.md</code>。12-04 に合意。Orca のワークツリー <code>feat/ci-branch-protection</code> の別セッションに引き継いだ。</td></tr>
+      <tr><td>CI・dev・ブランチ保護の整備</td><td><span class="tag t-run">master 待ち</span></td><td><code>docs/plans/2026-12-04-ci-branch-protection.md</code>。PR #17 で dev に入った（12-04）。デプロイ時点のリファクタリング（#18）とセキュリティチェックを済ませた。dev → master の承認待ち。緊急時は ruleset を一時的に無効にする（手順は docs/log.md）。</td></tr>
+      <tr><td>netlify-cli の脆弱性</td><td><span class="tag t-warn">小</span></td><td>ルートの開発依存（netlify-cli の配下）に 123 件（critical 3・high 78）。手元の <code>netlify dev</code> 用で、CI と本番では使わない。netlify-cli を上げるときに見直す。</td></tr>
+      <tr><td>dev の branch deploy に noindex がない</td><td><span class="tag t-warn">小</span></td><td><code>dev--ssc-blog.netlify.app</code> には <code>x-robots-tag: noindex</code> が付かない（Deploy Preview には付く）。canonical は本番を指すので害は小さい。</td></tr>
+      <tr><td>既知の壊れた内部リンク 5 件</td><td><span class="tag t-warn">小</span></td><td>英語版メニューの <code>/en/portfolio</code>・<code>/en/page/about</code>（222 ページから）と古い記事の 3 件。<code>lychee.toml</code> で除外中。直したら除外を消す。</td></tr>
       <tr><td>rich vs browse の判定</td><td><span class="tag t-run">待ち</span></td><td>判定が出たら、負けたアームの扱いと Edge Function の VARIANTS を更新する。新アームのパスに 301 を足さないこと。</td></tr>
-      <tr><td>ローカルの Hugo</td><td><span class="tag t-warn">小</span></td><td>mise.toml は go だけ。今は <code>mise x hugo@0.142.0 -- hugo</code> で動かしている。ワークツリーではテーマの submodule の取得を忘れやすい（取得しないとビルドは通るが 7 ページしか出ない）。</td></tr>
-      <tr><td>リモートブランチ</td><td><span class="tag t-ok">整理済み</span></td><td>取り込み済みの 12 本を 12-04 に削除（もう 1 本は既に消えていた）。残りは PR #3 の <code>feat/refav-rich-visual-cta</code>（09-24 から開いたまま。続けるか閉じるかを決める）。</td></tr>
-      <tr><td>英語版 3 記事の Amazon ウィジェット</td><td><span class="tag t-warn">小</span></td><td>iframe の src に空白（<code>amazon-adsystem. com</code>）があり、表示されていない（#14 で発見）。</td></tr>
+      <tr><td>ローカルの Hugo</td><td><span class="tag t-ok">解決</span></td><td>mise.toml で 0.142.0 extended を固定し、<code>hugo</code> がそのまま動く。submodule の取り忘れは CI のページ数の下限で止まる。</td></tr>
+      <tr><td>リモートブランチ</td><td><span class="tag t-ok">整理済み</span></td><td>取り込み済みの 12 本を 12-04 に削除（もう 1 本は既に消えていた）。#3 は閉じた(ブランチは残した)。<code>feat/refav-rich-visual-cta</code> は 12-04 に、今の状況に合わないため PR を閉じた（理由は PR のコメント）。</td></tr>
+      <tr><td>英語版 3 記事の Amazon ウィジェット</td><td><span class="tag t-warn">小</span></td><td>iframe の src に空白（<code>amazon-adsystem. com</code>）があり、表示されていない（#14 で発見）。うち 2 ページは lychee が URL を解釈できないため、内部リンク検査から外している。</td></tr>
       <tr><td>スマホ幅で記事の右側が切れる</td><td><span class="tag t-warn">中</span></td><td>master でも同じ（#14 で発見）。</td></tr>
       <tr><td>RSS のリンクに rel が付かない</td><td><span class="tag t-run">見送り</span></td><td>HTML のページではないため。</td></tr>
       <tr><td>Refav LP の画像の権利</td><td><span class="tag t-ng">守る</span></td><td>コスプレ写真と NSFW ぼかしのギャラリー画像は使わない。<code>static/img/x-fav/gallery-list.png</code> は参照禁止（2026-10-19 指定）。</td></tr>
+      <tr><td>デプロイ時点のリファクタリング</td><td><span class="tag t-run">PR 中</span></td><td><code>docs/plans/2026-12-04-refactor.md</code>。次回は 2027-01-04 以降のデプロイ時点。</td></tr>
     </tbody>
   </table>
   </div>

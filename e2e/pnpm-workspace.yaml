@@ -1,0 +1,3 @@
+# e2e/ をルート(netlify-cli を抱える)から切り離した、独立した pnpm のワークスペースにする。
+# CI では Playwright だけを入れる。
+packages: []

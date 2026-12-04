@@ -1,0 +1,28 @@
+# 内部リンクの検査(CI の build ジョブ)。--offline で、外部サイトには取りに行かない。
+# root_dir と remap は実行場所で変わるので、.github/workflows/ci.yml のコマンドラインで渡す。
+offline = true
+index_files = ["index.html"]
+
+exclude = [
+  # プロトコル相対の外部 URL(//af.moshimo.com/... や共有ボタン)は、ローカルのファイルでは
+  # file://<ホスト>/... と解釈されて誤検出になる。外部リンクはここでは見ない。
+  '^file://[^/]',
+
+  # === 既知の壊れたリンク(2026-12-04 に測った 5 件)===
+  # 新しく壊れたものだけを落とすため、今あるものは除外する。直したらここから消す。
+  # 英語版のメニュー(config.toml)。英語のページがなく、222 ページから張られている
+  '/en/portfolio$',
+  '/en/page/about$',
+  # 古い記事の本文(記事本文の修正はこの整備の範囲外)
+  '/post/20210820gijutsushotenn/HAHAHUGOSHORTCODE',
+  '/post/blog-post_2/www\.or\.mist\.i\.u-tokyo\.ac\.jp$',
+  '/post/blog-post_2/www\.orsj\.or\.jp$',
+]
+
+# 英語版の古い記事 2 本は、本文の Amazon のウィジェットの URL に空白が混じっていて
+# (`amazon-adsystem. com`)、lychee が URL として解釈できずに落ちる。exclude では消せないので、
+# ページごと外す。記事を直したらここから消す。
+exclude_path = [
+  'en/post/20200618blog-post_54/index\.html$',
+  'en/post/20210203sbert/index\.html$',
+]

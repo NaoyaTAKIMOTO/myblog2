@@ -1,0 +1,10 @@
+{{- /*
+  data/affiliate.json の patterns(すべての ASP)を 1 つの正規表現(文字列)にまとめて返す。
+  使うところ: layouts/partials/affiliate-rel.html、assets/js/affiliate-rel.js
+  使い方: {{ $re := partial "affiliate-pattern.html" . }}
+*/ -}}
+{{- $pats := slice -}}
+{{- range site.Data.affiliate.patterns -}}
+  {{- $pats = $pats | append . -}}
+{{- end -}}
+{{- return (delimit $pats "|") -}}
