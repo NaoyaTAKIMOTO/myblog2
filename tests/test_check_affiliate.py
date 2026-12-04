@@ -145,6 +145,19 @@ class LinkSwitchTest(unittest.TestCase):
         self.assertTrue(any("vcdal.js" in e for e in check(html)))
 
 
+class MentionsAffiliateTest(unittest.TestCase):
+    """ページの HTML のどこかにアフィリエイトが出てくるか(check_dir の集計に使う)。"""
+
+    def test_link_pattern_counts(self):
+        self.assertTrue(CONFIG.mentions_affiliate(f'<a href="{MOSHIMO}">x</a>'))
+
+    def test_js_rendered_counts(self):
+        self.assertTrue(CONFIG.mentions_affiliate("<script>msmaflink({})</script>"))
+
+    def test_plain_html_does_not_count(self):
+        self.assertFalse(CONFIG.mentions_affiliate('<a href="https://www.amazon.co.jp/dp/B00TZ04778">x</a>'))
+
+
 class CheckDirTest(unittest.TestCase):
     def test_reports_file_paths_and_counts(self):
         with tempfile.TemporaryDirectory() as d:

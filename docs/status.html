@@ -132,6 +132,7 @@ footer { margin-top: 48px; color: var(--muted); font-size: .82rem; }
     <li><span class="d">2026-12-03</span>タイトル・canonical・sitemap の修正（#13）。</li>
     <li><span class="d">2026-12-04</span>アフィリエイト表記（#14）。初めてテスト（unittest と全ページ検査）が入った。CI 整備の計画を作成。</li>
     <li><span class="d">2026-12-04</span>CI（build・e2e）、<code>dev</code>、ruleset、マージコミットだけのマージ方式を整備（#17）。← いまここ</li>
+    <li><span class="d">2026-12-04</span>デプロイ時点のリファクタリング（<code>feat/refactor-2026-12</code>）。ビルド出力は dev と空白以外で一致。</li>
   </ul>
   </div>
 
@@ -171,6 +172,7 @@ footer { margin-top: 48px; color: var(--muted); font-size: .82rem; }
       <tr><td>スマホ幅で記事の右側が切れる</td><td><span class="tag t-warn">中</span></td><td>master でも同じ（#14 で発見）。</td></tr>
       <tr><td>RSS のリンクに rel が付かない</td><td><span class="tag t-run">見送り</span></td><td>HTML のページではないため。</td></tr>
       <tr><td>Refav LP の画像の権利</td><td><span class="tag t-ng">守る</span></td><td>コスプレ写真と NSFW ぼかしのギャラリー画像は使わない。<code>static/img/x-fav/gallery-list.png</code> は参照禁止（2026-10-19 指定）。</td></tr>
+      <tr><td>デプロイ時点のリファクタリング</td><td><span class="tag t-run">PR 中</span></td><td><code>docs/plans/2026-12-04-refactor.md</code>。次回は 2027-01-04 以降のデプロイ時点。</td></tr>
     </tbody>
   </table>
   </div>

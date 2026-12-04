@@ -99,3 +99,22 @@
   - 範囲外: ルートの未追跡の `pnpm-workspace.yaml`(pnpm 11 が `allowBuilds` の未決定時に作ったもの)。このセッションで作ったものではないので触らない。
   - 確かめていないこと: dev → master の PR にも Deploy Preview が作られるか(master は本番ブランチなので作られるはず)。最初の dev → master の PR で確かめる。
 - 2026-12-04: PR #3(`feat/refav-rich-visual-cta`)は、別のセッションが今の状況に合わないため閉じた(理由は PR のコメント)。ブランチは残した。
+
+## 2026-12-04 デプロイ時点のリファクタリング(feat/refactor-2026-12)
+
+- **リファクタリングの実施日: 2026-12-04**(次回の「1 か月以上たったか」はこの日から数える)
+- 計画: `docs/plans/2026-12-04-refactor.md`(範囲 A〜G はユーザーと合意済み)。確かめたことの詳細は計画書の進捗欄。
+- 行ったこと:
+  - アフィリエイトの正規表現の組み立てを `layouts/partials/affiliate-pattern.html` に 1 本化した(`affiliate-rel.html` と `assets/js/affiliate-rel.js` が同じ組み立てをしていた)。Python 側は `Config.mentions_affiliate` にまとめた。
+  - `check_affiliate.py`: `vcdal.js` と表示件数を定数に、`<script>` の src と中身の判定を `_scan_script` 1 つに。
+  - `single.html`: 関連記事の `where` を 2 回計算し `Scratch` で受け渡していたのを、変数 1 つに。目次の `33` に名前と理由を付けた。
+  - `x-fav-ab.ts`: アームごとの arm と ct の 2 つの表を 1 つに。e2e のアームの取り出しを `helpers.ts` の `variantOf` に。
+  - `head_custom.html` のテーマのひな形のコメントを消した。Hugo のバージョンが 3 か所で揃っていることの単体テストを足した。
+- 判断:
+  - 挙動を変えないことは、変更前の dev のビルド出力と比べて確かめた(ゴールデンマスター)。空白だけの違いは許した(`<pre>` の中には及ばない場所だけ)。
+  - `config.toml` の古い `pygments*` 設定や `[Author]` のダミー値は、出力が変わりうるので範囲外にした。
+- 失敗と試行錯誤:
+  - 最初の比較で 1 ページが内容まで違った。同じソースを 4 回ビルドすると、見出しの id に入るショートコードの仮 ID が毎回変わることがわかった(2 ページ)。リファクタリングとは無関係なので、比較ではこの ID を伏せた。
+  - 目次の `33` のコメントに最初「33 文字以下」と書いたが、実測すると空の目次は 32 文字だったので直した。
+  - スクラッチの Hugo サイトで `hugo` を呼ぶと、mise の shim がリポジトリの外ではバージョンを決められずに失敗した。`mise which hugo` の実体を使った。
+

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { getNoFollow, parseLocation } from "./helpers";
+import { getNoFollow, parseLocation, variantOf } from "./helpers";
 
 // netlify.toml の 301。広告とオーガニックの着地なので、1 段で rich に届くこと。
 test.describe("301 リダイレクト", () => {
@@ -29,7 +29,7 @@ test.describe("A/B の振り分け(/x-fav-ab/)", () => {
     expect(res.status()).toBe(302);
 
     const loc = parseLocation(res, baseURL!);
-    const variant = loc.pathname.match(/^\/lp\/([^/]+)\/$/)?.[1] ?? "";
+    const variant = variantOf(loc);
     expect(Object.keys(ARMS)).toContain(variant);
     expect(loc.searchParams.get("utm_content")).toBe("test");
     expect(loc.searchParams.get("utm_source")).toBe("e2e");
@@ -73,7 +73,7 @@ test.describe("A/B の振り分け(/x-fav-ab/)", () => {
     const ctx = await playwright.request.newContext({ baseURL });
     const res = await getNoFollow(ctx, "/x-fav-ab/", { cookie: "lp_variant=x-fav-simple" });
     expect(res.status()).toBe(302);
-    const variant = parseLocation(res, baseURL!).pathname.match(/^\/lp\/([^/]+)\/$/)?.[1] ?? "";
+    const variant = variantOf(parseLocation(res, baseURL!));
     expect(Object.keys(ARMS)).toContain(variant);
     expect(res.headers()["set-cookie"]).toMatch(new RegExp(`lp_variant=${variant}`));
     await ctx.dispose();

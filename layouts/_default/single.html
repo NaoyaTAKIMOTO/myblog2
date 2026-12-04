@@ -5,7 +5,9 @@
       <article role="main" class="blog-post">
         {{ partial "lang-switch.html" . }}
         {{ partial "affiliate-disclosure.html" (dict "html" .Content "lang" .Language.Lang) }}
-        {{ if gt (len .TableOfContents) 33 }}
+        {{- /* 見出しがないときの目次は空の <nav id="TableOfContents"></nav>(32 文字、Hugo 0.142.0 で確認)。それより長ければ目次を出す */}}
+        {{- $emptyTOCLen := 33 }}
+        {{ if gt (len .TableOfContents) $emptyTOCLen }}
         <h2>{{ if eq .Site.Language.Lang "ja" }}目次{{ else }}Contents{{ end }}</h2>
         {{- /* 見出しの中のアフィリエイトリンクは目次にも複製されるので、目次にも rel を足す */}}
         {{ partial "affiliate-rel.html" .TableOfContents }}
@@ -30,15 +32,14 @@
         {{ end }}
 
         {{ if .Site.Params.showRelatedPosts }}
-          {{ range first 1 (where (where .Site.Pages ".Params.tags" "intersect" .Params.tags) "Permalink" "!=" .Permalink) }}
-            {{ $.Scratch.Set "has_related" true }}
-          {{ end }}
+          {{- /* タグを共有する、自分以外のページ */}}
+          {{ $related := where (where .Site.Pages ".Params.tags" "intersect" .Params.tags) "Permalink" "!=" .Permalink }}
 
-          {{ if $.Scratch.Get "has_related" }}
+          {{ if $related }}
                   <h4 class="see-also">{{ i18n "seeAlso" }}</h4>
                   <ul>
                 {{ $num_to_show := .Site.Params.related_content_limit | default 5 }}
-                {{ range first $num_to_show (where (where .Site.Pages ".Params.tags" "intersect" .Params.tags) "Permalink" "!=" .Permalink) }}
+                {{ range first $num_to_show $related }}
                     <li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>
                 {{ end }}
               </ul>
