@@ -14,6 +14,9 @@ export const parseLocation = (res: APIResponse, base: string): URL => {
   return new URL(loc, base);
 };
 
+/** 振り分け先の Location(/lp/<variant>/)から variant を取り出す。形が違えば空文字。 */
+export const variantOf = (loc: URL): string => loc.pathname.match(/^\/lp\/([^/]+)\/$/)?.[1] ?? "";
+
 /** 自分のホスト以外への通信を止める(解析タグや広告を Deploy Preview から飛ばさない)。 */
 export const blockThirdParty = async (page: Page, baseURL: string): Promise<void> => {
   const origin = new URL(baseURL).origin;

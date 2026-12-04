@@ -37,13 +37,9 @@ type Variant = (typeof VARIANTS)[number];
  * /install/ios に `arm` と `ct` を引き回す (x-fav-gellery 側で検証して
  * App Store URL の ct を差し替える)。
  */
-const ARM_BY_VARIANT: Record<Variant, string> = {
-  "x-fav-rich": "lp-rich",
-  "x-fav-browse": "lp-browse",
-};
-const CAMPAIGN_TOKEN_BY_VARIANT: Record<Variant, string> = {
-  "x-fav-rich": "xfg-lprich",
-  "x-fav-browse": "xfg-lpbrowse",
+const TRACKING_BY_VARIANT: Record<Variant, { arm: string; ct: string }> = {
+  "x-fav-rich": { arm: "lp-rich", ct: "xfg-lprich" },
+  "x-fav-browse": { arm: "lp-browse", ct: "xfg-lpbrowse" },
 };
 
 const COOKIE_NAME = "lp_variant";
@@ -73,8 +69,9 @@ export default async (
   const target = new URL(`/lp/${variant}/`, url.origin);
   target.search = url.search;
   // アーム別の計測用。LP の CTA が /install/ios にそのまま引き回す。
-  target.searchParams.set("arm", ARM_BY_VARIANT[variant]);
-  target.searchParams.set("ct", CAMPAIGN_TOKEN_BY_VARIANT[variant]);
+  const { arm, ct } = TRACKING_BY_VARIANT[variant];
+  target.searchParams.set("arm", arm);
+  target.searchParams.set("ct", ct);
 
   const headers = new Headers({ Location: target.toString() });
   if (!sticky) {
