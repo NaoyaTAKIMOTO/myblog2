@@ -118,3 +118,13 @@
   - 目次の `33` のコメントに最初「33 文字以下」と書いたが、実測すると空の目次は 32 文字だったので直した。
   - スクラッチの Hugo サイトで `hugo` を呼ぶと、mise の shim がリポジトリの外ではバージョンを決められずに失敗した。`mise which hugo` の実体を使った。
 
+## 2026-12-04 CI 整備の続き: dev へのマージと master へ(feat/ci-branch-protection-docs)
+
+- 2026-12-04: ユーザーの承認を得て PR #17 を dev にマージした(`04c0c1b`)。dev の branch deploy(`dev--ssc-blog.netlify.app`)が表示されることを確かめた。ただし、Deploy Preview と違って `x-robots-tag: noindex` が付かない。
+- 2026-12-04: dev → master の前に、デプロイ時点のリファクタリングが要る(このファイルにリファクタリングの記録がない)。ユーザーと相談し、別セッション(`feat/refactor-2026-12`)に分けた。CI 整備のセッションは、それが dev に入るのを待って、セキュリティチェックと master へのマージに進む。
+- 2026-12-04: PR #18(リファクタリング)が dev に入った(`2c48084`)ので、このブランチを最新の dev へリベースした。`docs/log.md` の末尾が両方で追記されて競合したので、両方の節を残した。
+- 2026-12-04: デプロイ時点のセキュリティチェック(master..dev の差分、29 ファイル)。
+  - 依存の脆弱性: `e2e/` は `pnpm audit` で 0 件。ルートは本番の依存(`--prod`)が 0 件。開発の依存は 123 件(critical 3・high 78)あるが、すべて netlify-cli(手元の `netlify dev` 用)の配下で、CI でも本番でも使っていない。今回の差分で増えたものでもないので、課題として残す。
+  - 秘密情報: `gitleaks git --log-opts=origin/master..origin/dev` で 19 コミットを調べ、検出なし。
+  - 認証・入力検証: ワークフローは `pull_request`(`pull_request_target` ではない)で、権限は `contents: read`(e2e は `statuses: read` も)だけ。`run:` に信頼できない入力を埋め込んでいない(head の SHA も env 経由)。Edge Function は cookie の値を `VARIANTS` で照合し、リダイレクト先は同じオリジンの固定パスなので、オープンリダイレクトにならない。
+  - 直したもの: Hugo の .deb を、公式のリリースの `hugo_<版>_checksums.txt` と `sha256sum -c` で照らしてから入れる。手元で、正しい .deb は `OK`(exit 0)、1 バイト書き換えたものは `FAILED`(exit 1)になることを確かめた。Action はタグではなくコミットの SHA で固定した(タグの付け替えで中身が変わらないように)。
