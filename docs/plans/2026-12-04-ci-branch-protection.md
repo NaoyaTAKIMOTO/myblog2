@@ -134,13 +134,13 @@
 - [x] 0. この計画への合意(「決めてほしいこと」への回答を含む。2026-12-04)
 - [x] 1. 最新の master から `feat/ci-branch-protection` を作る
 - [x] 2. `mise.toml` に Hugo を固定し、`hugo` がそのまま動くことを確かめる
-- [ ] 3. テストを書く: Playwright の e2e(上の表)。今の Deploy Preview に向けて走らせて通ることを確かめる
-- [ ] 4. 落ちることを確かめる: リダイレクトを 1 行消したコミットを PR に積み、e2e が落ちた出力をここに貼ってから戻す
+- [x] 3. テストを書く: Playwright の e2e(上の表)。今の Deploy Preview に向けて走らせて通ることを確かめる
+- [x] 4. 落ちることを確かめる: リダイレクトを 1 行消したコミットを PR に積み、e2e が落ちた出力をここに貼ってから戻す
 - [x] 5. `ci.yml` を書く。ページ数の下限チェックが、テーマなしのビルドで落ちることを確かめて出力を貼る
 - [x] 6. lychee の既知の壊れたリンクを測り、除外の扱いを決める(件数を `docs/log.md` に記録)
-- [ ] 7. `e2e.yml` を書き、PR で `build` と `e2e` が緑になることを確かめる
-- [ ] 8. `dev` を作る。Netlify の branch deploy の手順をユーザーに渡し、有効にしてもらう
-- [ ] 9. ruleset を作る(`master`・`dev`)。チェックが落ちた PR がマージできないことを確かめる
+- [x] 7. `e2e.yml` を書き、PR で `build` と `e2e` が緑になることを確かめる
+- [ ] 8. `dev` を作る。Netlify の branch deploy の手順をユーザーに渡し、有効にしてもらう(作成と設定は済み。`dev--ssc-blog.netlify.app` の表示は、dev への最初のマージの後に確かめる)
+- [x] 9. ruleset を作る(`master`・`dev`)。チェックが落ちた PR がマージできないことを確かめる
 - [x] 10. マージ方式をマージコミットだけにする
 - [ ] 11. `docs/log.md` と `docs/status.html` を更新する。PR を `dev` へ出し、承認後にマージ。続けて `dev` → `master`
 
@@ -211,4 +211,22 @@ exit=2
 
 **10. マージ方式**: `gh api -X PATCH` で squash と rebase を無効にし、マージ後のブランチの自動削除を有効にした。返り値は `{"allow_merge_commit":true,"allow_rebase_merge":false,"allow_squash_merge":false,"delete_branch_on_merge":true}`。
 
-**止まっていること**: `.github/workflows/` を含む push が、gh のトークンに `workflow` スコープがないため拒否された。ユーザーに `gh auth refresh -h github.com -s workflow` を依頼中。
+**push の止まり**: `.github/workflows/` を含む push が、gh のトークンに `workflow` スコープがないため拒否された。ユーザーが `gh auth refresh -s workflow` を済ませて解消。Netlify の `dev` の branch deploy もユーザーが有効にした。
+
+**3・7. e2e**: PR #17(base `dev`)で build と e2e が緑。e2e は 17 件(主要ページ 4、sitemap 3、広告表記 1、LP 4、301 3、A/B 2)。途中で 2 回落ちた(apt のミラーの遅さで install が止まった、sitemap のテストの誤り)。経緯は `docs/log.md`。手元(mq)の実行は、マシン全体を使う別のジョブの後ろで待ったままになったので、GitHub Actions での実行で確かめた。
+
+**4. e2e が落ちることの確認**: `/lp/x-fav-simple/` の 301 を消したコミット(`dedfbdc`、run 47270718184)。
+
+```
+  ✘   4 [chromium] › tests/redirects.spec.ts:7:5 › 301 リダイレクト › /lp/x-fav-simple/ → /lp/x-fav-rich/ (384ms)
+  ✘   5 [chromium] › tests/redirects.spec.ts:7:5 › 301 リダイレクト › /lp/x-fav-simple/ → /lp/x-fav-rich/ (retry #1) (297ms)
+  1) [chromium] › tests/redirects.spec.ts:7:5 › 301 リダイレクト › /lp/x-fav-simple/ → /lp/x-fav-rich/ ───
+    Expected: 301
+    Received: 200
+  1 failed
+  16 passed (7.5s)
+```
+
+revert して、build・e2e とも緑に戻った。
+
+**9. ruleset**: 「dev と master の保護」(id 28722436)。`gh api .../rules/branches/dev` で、`required_status_checks` が `build,e2e`・`strict` が true、`pull_request` の `allowed_merge_methods` が `merge` だけであることを確かめた。master にも同じ 4 つのルールが掛かる。e2e が落ちた状態で PR #17 は `BLOCKED`(ドラフトを外した後)、緑に戻すと `CLEAN`。

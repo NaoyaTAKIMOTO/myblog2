@@ -76,4 +76,14 @@
   - 最初の push が「refusing to allow an OAuth App to create or update workflow … without `workflow` scope」で拒否された。gh のトークンのスコープが `gist`・`read:org`・`repo` だけのため。ユーザーにスコープの追加を頼んだ。
   - 手元(mq)の e2e は、マシン全体を使う別のジョブの後ろで待ったままになった。e2e の本筋は GitHub Actions なので、待たずに先へ進めた。
 - `dev` を master(`8a3d4a3`)から作った。
+- ユーザーが `gh auth refresh -s workflow` と Netlify の `dev` の branch deploy を済ませた。push し、PR #17 を `dev` 向けに出した(Deploy Preview は dev 向けの PR でも作られた)。
+- 失敗と試行錯誤(続き):
+  - e2e の「Playwright を入れる」が 10 分を超えて止まった。原因の候補は (1) pnpm install がビルドスクリプトの許可待ちで止まる、(2) `--with-deps` の apt-get が遅い、(3) ブラウザのダウンロードが遅い、の 3 つ。手元で `CI=true pnpm install --frozen-lockfile` を再現すると 0.3 秒で終わり (1) は外れた。実行を取り消してログを見ると、Azure の apt ミラーから 35MB のフォントなどを取るのに 10 分以上かかっていた((2))。ヘッドレスの Chromium に要るライブラリはランナーに入っているので、`--with-deps` をやめて `--only-shell` にした。以後、e2e のジョブは 40〜50 秒。
+  - sitemap の e2e が落ちた。多言語サイトなので `/sitemap.xml` は `/ja/` と `/en/` のサイトマップへのインデックスで、記事はそれぞれの言語のサイトマップにある。テストの誤りだったので、インデックスと各言語を分けて確かめる形に直した(新しく書いたテストで、既存のテストを緩めたのではない)。
+- e2e が落ちることの確認: `netlify.toml` から `/lp/x-fav-simple/` の 301 を消したコミット(`dedfbdc`)で、そのテストだけが `Expected: 301 / Received: 200` で落ちた(16 passed / 1 failed)。revert して緑に戻った。
+- ruleset「dev と master の保護」(id 28722436)を作った。e2e が落ちた状態(ドラフトを外した後)で PR #17 は `BLOCKED`、緑に戻すと `CLEAN` になった。実際にマージを試すことはしなかった(効いていなかったときに、承認なしで dev に入ってしまうため)。
+- 緊急時の手順(ruleset を一時的に外す):
+  1. 共通ルールの hotfix の手順(main ではなく master から `hotfix/<テーマ>`、テストと e2e は省かない)で済むなら、ruleset は外さない。
+  2. どうしても外すときは、`gh api -X PUT repos/NaoyaTAKIMOTO/myblog2/rulesets/28722436 -f enforcement=disabled` で無効にする(GitHub の Settings → Rules → Rulesets からでもよい)。
+  3. 作業が済んだら `-f enforcement=active` で戻し、外した理由と期間をこのファイルに書く。消してしまったら `gh api -X POST repos/NaoyaTAKIMOTO/myblog2/rulesets --input docs/rulesets/protect-dev-master.json` で作り直せる。
 - 2026-12-04: PR #3(`feat/refav-rich-visual-cta`)は、別のセッションが今の状況に合わないため閉じた(理由は PR のコメント)。ブランチは残した。
