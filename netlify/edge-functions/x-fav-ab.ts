@@ -59,7 +59,8 @@ const readCookieVariant = (cookieHeader: string | null): Variant | null => {
     : null;
 };
 
-const pickRandomVariant = (): Variant => VARIANTS[0];
+const pickRandomVariant = (): Variant =>
+  VARIANTS[Math.floor(Math.random() * VARIANTS.length)];
 
 export default async (
   request: Request,
