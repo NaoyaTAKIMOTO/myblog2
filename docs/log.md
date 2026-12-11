@@ -145,3 +145,6 @@
 - 課題(この PR の範囲外):
   - SNS 投稿の `utm_medium=ad`、x-fav の LP の `utm_medium=lp` は GA4 で Unassigned になる。x-fav 向けの Misskey 記事は `utm_source=subcul_science`(下線)。それぞれの持ち場で直す
   - marketing-agents の `ga4_source_daily` は utm_content を取っていないので、記事ごとの送客は今の DB では見られない。必要なら marketing-agents 側で項目を足す
+- 2026-12-12: PR #22 を出した。CI の build と e2e(Deploy Preview で 19 件、研究所の案内を含む)が通った
+- 2026-12-12: 確認ページ(見た目・文面・マージ)の回答は 3 項目とも OK。確認ページの回答だけでは、マージが権限の自動判定で止められた。チャットでユーザーの承認(「マージして良い」)を得て、マージコミットで dev にマージした(`7810ec5`)。dev の branch deploy で、OCR の記事に案内が 1 つあり、image2cad-tech のリンクが新しい UTM になっていることを確かめた
+- 残り: dev → master はデプロイ時点の手順(リファクタリングは 12-04 に実施済みで今回は不要、セキュリティチェック、dev での e2e、ユーザーの承認)。本番に出たら研究所の GA4 で `subcul-science / referral / lab-inbound` の流入を確かめる

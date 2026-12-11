@@ -197,7 +197,7 @@ https://takimoto-lab.com/<ページ>?utm_source=subcul-science&utm_medium=referr
 - [x] 9 記事に置き、CI に検査を足す。ビルド出力で検査が通る
 - [x] e2e を書き、落ちる→通ることを確かめる(手元の hugo server で。Deploy Preview では PR の CI で確かめる)
 - [x] docs/log.md と docs/status.html を更新する
-- [ ] 最新の `dev` に追いつき、PR を `dev` へ出す(マージはユーザーの承認後)
+- [x] 最新の `dev` に追いつき、PR を `dev` へ出す(マージはユーザーの承認後) — PR #22。2026-12-12 にユーザーの承認を得て dev にマージ(`7810ec5`)
 - [ ] デプロイ時点の手順のあと、本番で GA4 に数えられることを確かめる
 
 ## 進捗
