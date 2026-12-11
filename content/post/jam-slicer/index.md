@@ -175,6 +175,8 @@ JamSlicer は、FFmpegの `silencedetect` フィルターとストリームコ�
 
 FFmpegは奥が深く、音量正規化・フォーマット変換・字幕埋め込みなど多彩なフィルターが使えます。動画処理に困ったときはまずFFmpegのフィルターを探してみることをおすすめします。
 
+{{< lab-cta theme="audio" >}}
+
 ## 関連記事
 - [音声ファイルの音量バラツキで品質が統一できない問題をffmpeg正規化で解決する方法]({{<ref "/post/20250705audio-volume-normalization-solution/">}})
 - [ffmpegで音声ファイルの音量の正規化]({{<ref "/post/20210522ffmpegNorm/">}})

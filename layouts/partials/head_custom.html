@@ -17,6 +17,10 @@ twq('config','okhzr');
 <!-- End X conversion tracking base code -->
 <!-- 広告表記(layouts/partials/affiliate-disclosure.html)のスタイル -->
 <link rel="stylesheet" href="{{ "css/affiliate.css" | relURL }}">
+{{- if .HasShortcode "lab-cta" }}
+<!-- 研究所への相談の案内(layouts/shortcodes/lab-cta.html)のスタイル -->
+<link rel="stylesheet" href="{{ "css/lab-cta.css" | relURL }}">
+{{- end }}
 <!-- 多言語: hreflang と図のスタイル -->
 {{- $canonical := .Params.canonicalURL | default .Permalink }}
 {{- $pager := false }}

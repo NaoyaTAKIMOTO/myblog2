@@ -246,6 +246,8 @@ Discord Developer Portal で Bot を作成する際、**Message Content Intent**
 
 Discord サーバーに常駐するキャラクター性のあるBotは、コミュニティの雰囲気を盛り上げるのに意外と効果的です。ローカルLLMの実験場としても活用できるので、Ollamaが使える環境があればぜひ試してみてください。
 
+{{< lab-cta theme="automation" >}}
+
 ## 関連記事
 - [ローカルLLMでデッサン添削アプリを作った！Ollama + Qwen3.5 + Go + Reactの構成]({{<ref "/post/dessan-sensei/">}})
 - [LINEボットのユーザー獲得苦戦問題をMCP連携で解決 - turtle-buttler開発事例]({{<ref "/post/20250711turtle-buttler/">}})

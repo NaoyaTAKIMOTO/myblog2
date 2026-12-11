@@ -149,7 +149,7 @@ TechDraw の 20 図面は対応前が 0/20（例外落ち）でした。失敗�
 
 紙図面やPDFを、設計変更に使える3D CADに起こしたい場合は、図面の形式・おおよその枚数・用途をお知らせください。図面をすぐに共有できない場合も、分かる範囲からご相談いただけます。
 
-[手元の2D図面が3D化できるか相談する](https://takimoto-lab.com/?utm_source=subcul_science&utm_medium=referral&utm_campaign=image2cad_consultation_202612&utm_content=tech#contact)
+[手元の2D図面が3D化できるか相談する](https://takimoto-lab.com/?utm_source=subcul-science&utm_medium=referral&utm_campaign=lab-inbound&utm_content=20261115image2cad-tech#contact)
 
 ## 関連記事
 

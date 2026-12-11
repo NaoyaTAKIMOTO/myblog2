@@ -587,6 +587,8 @@ for doc in documents:
 
 日本語の特殊性を理解し、適切な技術的対応を行うことで、英語並みの処理精度を実現することが可能です。現実的な制約の中でも、段階的なアプローチにより着実に改善を図ることが重要です。
 
+{{< lab-cta theme="ai" >}}
+
 ## 関連記事
 - [日本語Wikipediaで学習したBERTが公開されたので使い方のメモ]({{<ref "/post/wikipediabert/">}})
 - [Google Colaboratoryでword2vecを使う方法のメモ]({{<ref "/post/20200615google-colaboratory-word2vec/">}})

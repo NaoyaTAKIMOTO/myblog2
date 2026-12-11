@@ -1,0 +1,20 @@
+/* 研究所への相談の案内(layouts/shortcodes/lab-cta.html)
+   広告に見えると読み飛ばされる(バナーブラインドネス)ので、本文になじむ枠にとどめる。 */
+.lab-cta {
+  margin: 2em 0;
+  padding: 0.25em 0 0.25em 1em;
+  border-left: 4px solid #0f766e;
+  line-height: 1.7;
+}
+
+.lab-cta p {
+  margin: 0 0 0.5em;
+}
+
+.lab-cta p:last-child {
+  margin-bottom: 0;
+}
+
+.lab-cta a {
+  font-weight: 700;
+}
