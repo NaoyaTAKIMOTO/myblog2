@@ -148,3 +148,10 @@
 - 2026-12-12: PR #22 を出した。CI の build と e2e(Deploy Preview で 19 件、研究所の案内を含む)が通った
 - 2026-12-12: 確認ページ(見た目・文面・マージ)の回答は 3 項目とも OK。確認ページの回答だけでは、マージが権限の自動判定で止められた。チャットでユーザーの承認(「マージして良い」)を得て、マージコミットで dev にマージした(`7810ec5`)。dev の branch deploy で、OCR の記事に案内が 1 つあり、image2cad-tech のリンクが新しい UTM になっていることを確かめた
 - 残り: dev → master はデプロイ時点の手順(リファクタリングは 12-04 に実施済みで今回は不要、セキュリティチェック、dev での e2e、ユーザーの承認)。本番に出たら研究所の GA4 で `subcul-science / referral / lab-inbound` の流入を確かめる
+- 2026-12-12: デプロイ時点の手順。リファクタリングは 12-04 に実施済みで不要。セキュリティチェック(master..dev、20 ファイル): 依存ファイルの変更なし、`e2e/` とルートの本番依存の `pnpm audit` は 0 件、gitleaks は検出なし、ショートコードは `safe*` を使わない。PR #23(dev → master)で build と e2e が通った。dev → master の PR にも Deploy Preview が作られることを確かめた(12-04 の「確かめていないこと」の答え)
+- 2026-12-12: ユーザーの承認(「マージして良い」)を得て、PR #23 を master にマージした(`1c5d048`)。本番の 9 記事すべてで、案内と UTM(utm_content は記事のスラッグ)を curl で確かめた
+- **自分のクリック(集計から除く)**: 2026-12-12 08:48:09 JST、本番の `/post/ocr/` の案内のリンクを Chrome で 1 回押した。着地 URL は `https://takimoto-lab.com/?utm_source=subcul-science&utm_medium=referral&utm_campaign=lab-inbound&utm_content=ocr#services`
+- GA4 での確認は未完:
+  - リアルタイムには、研究所トップの表示 1 回と `session_start` 1 回が出た。ただしリアルタイムで選べるのは「ユーザーの**最初の**参照元・メディア・キャンペーン」だけで、このブラウザの最初の参照元は以前の `tagassistant.google.com` のため、`subcul-science` は出なかった。リアルタイムでは、初めて来たブラウザでないと UTM を確かめられない
+  - Data API(marketing-agents の `run_report`、読み取りのみ)で 12-12 の `sessionSource`・`sessionMedium`・`sessionCampaignName`・`sessionManualAdContent` を問い合わせたが、08:5x の時点では 0 行(集計待ち)
+  - 確かめ方: 12-13 以降に、marketing-agents の DB で `select * from ga4_source_daily where property_id='562463792' and date='2026-12-12' and source='subcul-science'` を見る。`medium=referral, campaign=lab-inbound` の 1 セッションがあれば完了(この 1 回は集計から除く)。記事の区別は DB にないので、必要なら Data API で `sessionManualAdContent` を見る

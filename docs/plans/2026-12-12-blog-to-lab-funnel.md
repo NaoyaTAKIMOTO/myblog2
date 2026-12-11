@@ -198,7 +198,8 @@ https://takimoto-lab.com/<ページ>?utm_source=subcul-science&utm_medium=referr
 - [x] e2e を書き、落ちる→通ることを確かめる(手元の hugo server で。Deploy Preview では PR の CI で確かめる)
 - [x] docs/log.md と docs/status.html を更新する
 - [x] 最新の `dev` に追いつき、PR を `dev` へ出す(マージはユーザーの承認後) — PR #22。2026-12-12 にユーザーの承認を得て dev にマージ(`7810ec5`)
-- [ ] デプロイ時点の手順のあと、本番で GA4 に数えられることを確かめる
+- [x] デプロイ時点の手順(セキュリティチェック、PR #23 の e2e、ユーザーの承認)のあと、master にマージ(`1c5d048`、2026-12-12)。本番の 9 記事で案内と UTM を確かめた
+- [ ] 本番で GA4 に数えられることを確かめる(12-12 08:48 JST の自分のクリック 1 回が、`subcul-science / referral / lab-inbound / ocr` で入っているか。GA4 の集計待ち)
 
 ## 進捗
 
