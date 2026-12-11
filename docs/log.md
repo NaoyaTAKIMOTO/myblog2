@@ -128,3 +128,20 @@
   - 秘密情報: `gitleaks git --log-opts=origin/master..origin/dev` で 19 コミットを調べ、検出なし。
   - 認証・入力検証: ワークフローは `pull_request`(`pull_request_target` ではない)で、権限は `contents: read`(e2e は `statuses: read` も)だけ。`run:` に信頼できない入力を埋め込んでいない(head の SHA も env 経由)。Edge Function は cookie の値を `VARIANTS` で照合し、リダイレクト先は同じオリジンの固定パスなので、オープンリダイレクトにならない。
   - 直したもの: Hugo の .deb を、公式のリリースの `hugo_<版>_checksums.txt` と `sha256sum -c` で照らしてから入れる。手元で、正しい .deb は `OK`(exit 0)、1 バイト書き換えたものは `FAILED`(exit 1)になることを確かめた。Action はタグではなくコミットの SHA で固定した(タグの付け替えで中身が変わらないように)。
+
+## 2026-12-12 ブログから研究所への導線(feat/blog-to-lab-funnel、mka-fnl#1)
+
+- 引き継ぎ: marketing-agents `docs/handoff/2026-12-12-blog-to-lab-funnel.md`。計画: `docs/plans/2026-12-12-blog-to-lab-funnel.md`(2026-12-12 にユーザーが合意。決めてほしいこと 5 つはすべて案のとおり)
+- 確かめたこと:
+  - 研究所の GA4(562463792)は 2026-11-05〜12-11 に 263 セッション。ブログからの流入は 0(手元の DB `ga4_source_daily`)
+  - ブログ(258416739)と研究所は別の GA4 プロパティ。研究所から見るとブログは外部なので、リンクに UTM を付けても内部リンクの問題にならない
+  - GA4 の Referral チャネルは medium が `referral`・`app`・`link` のどれか(公式ヘルプで確認)。SNS 投稿の `medium=ad` と x-fav の LP の `medium=lp` は既定の規則に当たらず Unassigned になる。この PR では直さず、課題として残す
+- 判断(案): ひな形は partial でなくショートコードにする。記事の末尾にはココナラのリンクと「関連書籍」が本文として入っていて、partial だとその下に出てしまうため
+- 実装(2026-12-12): ショートコード `lab-cta`、`data/lab_cta.json`、`scripts/check_lab_links.py`(CI に追加)、e2e 1 件。7 記事に案内を置き、image2cad の 2 記事の UTM を書き換えた。テストの失敗と成功の出力は計画書の進捗欄
+- 失敗と試行錯誤:
+  - 最初の結合の検査で、記事のページが 1 つもなかった。worktree にテーマの submodule が取り込まれておらず、hugo が 7 ページだけを出していた(`check_page_count.py` が捕まえる状況と同じ)。`git submodule update --init --recursive` で直した
+  - OCR の記事には「## 関連記事」がなく、一括で置くスクリプトが 1 本目の後で止まった。2 本目以降は未変更のままだったので、OCR だけ置き場所を「β版 先行登録」の前に変えて続けた
+  - スクリーンショット用のスクリプトは `playwright` ではなく `@playwright/test` から読む必要があった(e2e パッケージの依存はそちらだけ)
+- 課題(この PR の範囲外):
+  - SNS 投稿の `utm_medium=ad`、x-fav の LP の `utm_medium=lp` は GA4 で Unassigned になる。x-fav 向けの Misskey 記事は `utm_source=subcul_science`(下線)。それぞれの持ち場で直す
+  - marketing-agents の `ga4_source_daily` は utm_content を取っていないので、記事ごとの送客は今の DB では見られない。必要なら marketing-agents 側で項目を足す

@@ -119,9 +119,9 @@ TechDraw の 20 枚は対応前が 0/20（例外落ち）で、修正のうえ�
 
 部品の再製作や設計変更のために図面を3D化したい場合は、図面の形式・おおよその枚数・用途をお知らせください。図面をすぐに共有できなくても、分かる範囲で相談できます。
 
-[手元の2D図面が3D化できるか相談する](https://takimoto-lab.com/?utm_source=subcul_science&utm_medium=referral&utm_campaign=image2cad_consultation_202612&utm_content=solution#contact)
+[手元の2D図面が3D化できるか相談する](https://takimoto-lab.com/?utm_source=subcul-science&utm_medium=referral&utm_campaign=lab-inbound&utm_content=20261115image2cad-solution#contact)
 
-[サンプル図面と3D形状を見比べるデモ](https://takimoto-lab.com/demo/print-quote/)
+[サンプル図面と3D形状を見比べるデモ](https://takimoto-lab.com/demo/print-quote/?utm_source=subcul-science&utm_medium=referral&utm_campaign=lab-inbound&utm_content=20261115image2cad-solution)
 
 ## 向かないケース・残課題
 

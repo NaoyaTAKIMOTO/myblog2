@@ -244,6 +244,8 @@ python -m ft_llm.train.fuse \
 
 Apple Silicon の高いメモリ帯域幅と Unified Memory を活かすことで、クラウドGPU不要でLLMのファインチューニングが手軽に試せる時代になっています。
 
+{{< lab-cta theme="ai" >}}
+
 ## 関連記事
 - [ローカルLLMでデッサン添削アプリを作った！Ollama + Qwen3.5 + Go + Reactの構成]({{<ref "/post/dessan-sensei/">}})
 - [Mac mini M4でローカルLLMを動かすDiscord Bot—関西弁AIとニュース自動投稿の実装]({{<ref "/post/discord-bot/">}})
