@@ -78,3 +78,35 @@ test.describe("LP", () => {
     });
   }
 });
+
+test.describe("研究所への案内", () => {
+  test("記事に案内が 1 つ見え、ココナラの段より前にあり、リンクが UTM の決まりどおり", async ({ page, baseURL }) => {
+    await blockThirdParty(page, baseURL!);
+    const res = await page.goto("/post/ocr/");
+    expect(res?.status()).toBe(200);
+
+    const cta = page.locator("[data-lab-cta]");
+    await expect(cta).toHaveCount(1);
+    await expect(cta).toBeVisible();
+
+    const link = cta.locator('a[href*="takimoto-lab.com"]');
+    await expect(link).toHaveCount(1);
+    const url = new URL((await link.getAttribute("href"))!);
+    expect(url.origin).toBe("https://takimoto-lab.com");
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      utm_source: "subcul-science",
+      utm_medium: "referral",
+      utm_campaign: "lab-inbound",
+      utm_content: "ocr",
+    });
+
+    // 記事の末尾のココナラの相談リンクは残し、研究所の案内はその前に置く
+    const coconala = page.locator('a[href*="coconala.com"]').first();
+    await expect(coconala).toHaveCount(1);
+    const ctaFirst = await cta.evaluate(
+      (c, a) => Boolean(c.compareDocumentPosition(a as Node) & Node.DOCUMENT_POSITION_FOLLOWING),
+      await coconala.elementHandle(),
+    );
+    expect(ctaFirst).toBe(true);
+  });
+});

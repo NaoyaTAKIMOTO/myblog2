@@ -1,0 +1,22 @@
+{{- /*
+  滝本数理研究所への相談の案内。記事のまとめの直後、ココナラの段より前に置く。
+  使い方: {{< lab-cta theme="audio" >}}(テーマは data/lab_cta.json の themes)
+  URL の UTM は決まり(docs/plans/2026-12-12-blog-to-lab-funnel.md)どおりにここで組み立てる。
+  utm_content は記事の URL の最後の部分(スラッグ)。
+  見出しは目次に入れないため h 要素にしない。見た目はバナーにしない(static/css/lab-cta.css)。
+  検査: scripts/check_lab_links.py
+*/ -}}
+{{- $d := site.Data.lab_cta -}}
+{{- $theme := .Get "theme" -}}
+{{- $t := index $d.themes $theme -}}
+{{- if not $t -}}
+  {{- errorf "lab-cta: 知らないテーマ %q(%s)。data/lab_cta.json の themes から選ぶ" $theme .Page.File.Path -}}
+{{- end -}}
+{{- $slug := path.Base .Page.RelPermalink -}}
+{{- $href := printf "%s%s?utm_source=%s&utm_medium=%s&utm_campaign=%s&utm_content=%s" $d.base $t.path $d.utm.source $d.utm.medium $d.utm.campaign $slug -}}
+{{- with $t.anchor }}{{ $href = printf "%s#%s" $href . }}{{ end }}
+<aside class="lab-cta" data-lab-cta="{{ $theme }}" aria-label="滝本数理研究所への相談の案内">
+  <p class="lab-cta__heading"><strong>{{ $t.heading }}</strong></p>
+  <p>{{ $t.body }}</p>
+  <p><a href="{{ $href }}">{{ $t.label }}</a></p>
+</aside>

@@ -1,0 +1,43 @@
+{
+  "_comment": "ブログから滝本数理研究所への案内。layouts/shortcodes/lab-cta.html と scripts/check_lab_links.py の両方が読む。決めた経緯は docs/plans/2026-12-12-blog-to-lab-funnel.md。文面は研究所サイトに書いてある範囲で書き、実績・数字・価格は書かない。",
+  "host": "takimoto-lab.com",
+  "base": "https://takimoto-lab.com/",
+  "utm": {
+    "source": "subcul-science",
+    "medium": "referral",
+    "campaign": "lab-inbound"
+  },
+  "themes": {
+    "audio": {
+      "heading": "音声データの処理を、業務の仕組みにしたいとき",
+      "body": "この記事のような音声処理を、手元のデータや作業の流れに合わせて自動化したい場合は、滝本数理研究所にご相談ください。自然言語処理・音声認識の研究開発の経験をもとに、データの確認から手法の検討、試作と評価まで進めます。仕様が固まっていない段階でも相談できます。",
+      "label": "音声処理の自動化を研究所に相談する",
+      "path": "",
+      "anchor": "services"
+    },
+    "ai": {
+      "heading": "データから情報を取り出したい、分類したいとき",
+      "body": "この記事の手法を、自社のデータや業務に合わせて使いたい場合は、滝本数理研究所にご相談ください。データを確認して手法を検討し、モデルの試作・評価・改善まで支援します。仕様やデータが揃っていない段階でも相談できます。",
+      "label": "データ活用・機械学習を研究所に相談する",
+      "path": "",
+      "anchor": "services"
+    },
+    "automation": {
+      "heading": "情報収集や日々の操作を自動化したいとき",
+      "body": "この記事のようなボットやツールを、自分の業務に合わせて作りたい場合は、滝本数理研究所にご相談ください。Web アプリや対話ボット、データ処理ツールとして、アイデアを具体化します。仕様が固まっていない段階でも相談できます。",
+      "label": "業務の自動化を研究所に相談する",
+      "path": "",
+      "anchor": "services"
+    }
+  },
+  "_placed_comment": "ショートコードを置いた記事(ビルド出力のパス)。check_lab_links.py が、それぞれに案内が 1 つずつあることを確かめる。",
+  "placed": [
+    "post/20210522ffmpegnorm/index.html",
+    "post/ocr/index.html",
+    "post/20250705audio-volume-normalization-solution/index.html",
+    "post/20250620japanese-nlp-challenges/index.html",
+    "post/jam-slicer/index.html",
+    "post/discord-bot/index.html",
+    "post/ft-llm/index.html"
+  ]
+}
