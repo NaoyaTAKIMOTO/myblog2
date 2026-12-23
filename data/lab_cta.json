@@ -28,6 +28,13 @@
       "label": "業務の自動化を研究所に相談する",
       "path": "",
       "anchor": "services"
+    },
+    "optimization": {
+      "heading": "条件やルールが多く、手作業で決めるのが大変なとき",
+      "body": "この記事のように、条件を整理して計算で答えを探したい場合は、滝本数理研究所にご相談ください。何を良しとするかの整理から、問題の定式化、解法の選定、試作と評価まで進めます。条件が固まっていない段階でも相談できます。",
+      "label": "数理最適化を研究所に相談する",
+      "path": "",
+      "anchor": "services"
     }
   },
   "_placed_comment": "ショートコードを置いた記事(ビルド出力のパス)。check_lab_links.py が、それぞれに案内が 1 つずつあることを確かめる。",
@@ -38,6 +45,7 @@
     "post/20250620japanese-nlp-challenges/index.html",
     "post/jam-slicer/index.html",
     "post/discord-bot/index.html",
-    "post/ft-llm/index.html"
+    "post/ft-llm/index.html",
+    "post/20261223guitar-body-optimization/index.html"
   ]
 }
