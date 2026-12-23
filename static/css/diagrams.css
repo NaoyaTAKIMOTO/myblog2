@@ -143,3 +143,18 @@
     border-color: #4a4a4a;
   }
 }
+
+/* AI と進めた作業の記事で、人が決めたことを本文と見分ける枠 */
+.human-call {
+  margin: 1.2em 0 1.6em;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid #257de0;
+  border-radius: 0 6px 6px 0;
+  background: #eef5fd;
+  color: #191919;
+}
+
+.human-call strong {
+  display: block;
+  color: #1a5fb0;
+}

@@ -145,3 +145,12 @@
 - 課題(この PR の範囲外):
   - SNS 投稿の `utm_medium=ad`、x-fav の LP の `utm_medium=lp` は GA4 で Unassigned になる。x-fav 向けの Misskey 記事は `utm_source=subcul_science`(下線)。それぞれの持ち場で直す
   - marketing-agents の `ga4_source_daily` は utm_content を取っていないので、記事ごとの送客は今の DB では見られない。必要なら marketing-agents 側で項目を足す
+
+## 2026-12-23 ギターのボディ自作の記事(feat/guitar-body-article、mka-gtr#1・#2)
+
+- 計画: `docs/plans/2026-12-23-guitar-body-article.md`。構成案と本文にユーザーの OK(2026-12-23)。確認ページの回答は「公開まで進めてよい」で、dev と master へのマージの承認を兼ねる
+- 判断:
+  - AI に任せたことを書き、人の判断は `.human-call` の枠で本文と見分けられるようにした(ユーザーの指示)
+  - 図1は PNG、図2・図3は SVG にした
+  - 研究所の案内に数理最適化のテーマ `optimization` を足し、`check_lab_links.py` の対象にした
+- デプロイ時点の確認: リファクタリングは 2026-12-04 に実施済みで1か月以内なので行わない。master と dev の差はこの記事の分だけ
