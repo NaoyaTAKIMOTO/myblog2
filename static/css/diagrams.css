@@ -90,7 +90,8 @@
 }
 
 @media (max-width: 480px) {
-  .diagram-col {
+  .diagram-col,
+  .diagram-row--three .diagram-col {
     flex-basis: 100%;
   }
 }
@@ -157,4 +158,163 @@
 .human-call strong {
   display: block;
   color: #1a5fb0;
+}
+
+/* 経過のまとめ、候補の消え方、出題の順番を示す図の部品 */
+.diagram-steps,
+.diagram-lanes {
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background: #fafafa;
+  padding: 0.25rem 0.9rem;
+}
+
+.diagram-step,
+.diagram-lane {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  padding: 0.6rem 0;
+  font-size: 0.95em;
+  line-height: 1.5;
+}
+
+.diagram-step + .diagram-step,
+.diagram-lane + .diagram-lane {
+  border-top: 1px solid #e3e3e3;
+}
+
+.diagram-step-date {
+  flex: 0 0 7.5em;
+  color: #666;
+  font-size: 0.9em;
+}
+
+.diagram-step-what {
+  flex: 1 1 12em;
+}
+
+.diagram-badge {
+  border-radius: 4px;
+  padding: 0.1rem 0.55rem;
+  font-size: 0.9em;
+  font-weight: bold;
+  background: #e9e9e9;
+  color: #444;
+}
+
+.diagram-badge--good {
+  background: #e0f0e0;
+  color: #245c24;
+}
+
+.diagram-badge--bad {
+  background: #f7e1e1;
+  color: #8a2b2b;
+}
+
+.diagram-badge--best {
+  background: #1a5fb0;
+  color: #fff;
+}
+
+.diagram-down {
+  color: #666;
+  font-size: 0.85em;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.diagram-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  padding: 0.45rem 0.7rem;
+  background: #fff;
+  color: #191919;
+  font-size: 0.9em;
+  line-height: 1.4;
+}
+
+.diagram-chip--ok {
+  border-color: #b4d4b4;
+  background: #e0f0e0;
+}
+
+.diagram-chip--bad {
+  border-color: #d99;
+  background: #f7e1e1;
+  font-weight: bold;
+}
+
+.diagram-chip--off {
+  border-style: dashed;
+  background: transparent;
+  color: #666;
+}
+
+.diagram-row--three .diagram-col {
+  flex-basis: 190px;
+}
+
+/* 狭い画面では縦に並べ、矢印も下向きにする */
+@media (max-width: 600px) {
+  .diagram-row--steps {
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+
+  .diagram-row--steps .diagram-col {
+    flex: 0 0 auto;
+  }
+
+  .diagram-row--steps .diagram-arrow--next {
+    transform: rotate(90deg);
+  }
+}
+
+.diagram-lane-name {
+  flex: 1 1 11em;
+}
+
+.diagram-lane-seq {
+  display: flex;
+  gap: 3px;
+}
+
+.diagram-lane-seq span {
+  width: 1.7em;
+  border-radius: 3px;
+  text-align: center;
+  background: #dbe8f7;
+  color: #191919;
+  font-size: 0.85em;
+}
+
+.diagram-lane-seq .hard {
+  background: #2f5f96;
+  color: #fff;
+}
+
+@media (prefers-color-scheme: dark) {
+  .diagram-steps,
+  .diagram-lanes {
+    border-color: #444;
+    background: #1f1f1f;
+  }
+
+  .diagram-step + .diagram-step,
+  .diagram-lane + .diagram-lane {
+    border-color: #3a3a3a;
+  }
+
+  .diagram-step-date,
+  .diagram-down,
+  .diagram-chip--off {
+    color: #aaa;
+  }
 }
