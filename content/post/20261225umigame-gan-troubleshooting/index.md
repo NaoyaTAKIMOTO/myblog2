@@ -20,6 +20,19 @@ summary: "Mac miniで動く4Bの小型LLMに、部品の故障を探す手順を
 
 この記事は、そこに至るまでの経過の記録です。実装と実験の実行はAIエージェントに任せ、私は題材の順番、次に何を試すか、どこでやめるかを決めました。11月15日までの仕組みの話は、[実験基盤の記事](/post/20261115umigame-gan-tech/)と[評価設計の記事](/post/20261115umigame-gan-solution/)に書いています。
 
+<div class="diagram">
+<div class="diagram-steps">
+  <div class="diagram-step"><span class="diagram-step-date">11月9日</span><span class="diagram-step-what">最適な解き方を手本にして学習</span><span class="diagram-badge diagram-badge--good">56%→83%（参考値）</span></div>
+  <div class="diagram-step"><span class="diagram-step-date">11月13日</span><span class="diagram-step-what">問題を作るAIと解くAIを競わせる</span><span class="diagram-badge diagram-badge--none">効果を確認できず</span></div>
+  <div class="diagram-step"><span class="diagram-step-date">11月16日</span><span class="diagram-step-what">1手ごとに採点する</span><span class="diagram-badge diagram-badge--good">+2.0ポイント</span></div>
+  <div class="diagram-step"><span class="diagram-step-date">11月16〜22日</span><span class="diagram-step-what">伸びが止まったら難しくする</span><span class="diagram-badge diagram-badge--bad">3通りの中で最下位</span></div>
+  <div class="diagram-step"><span class="diagram-step-date">同じ時期</span><span class="diagram-step-what">易しい問題と難しい問題を最初から混ぜる</span><span class="diagram-badge diagram-badge--good">+3.7ポイント</span></div>
+  <div class="diagram-step"><span class="diagram-step-date">11月23日</span><span class="diagram-step-what">途中の計算を1行書かせる</span><span class="diagram-badge diagram-badge--best">難問で64%→84%</span></div>
+  <div class="diagram-step"><span class="diagram-step-date">12月9日</span><span class="diagram-step-what">最後の試しを途中で打ち切る</span><span class="diagram-badge diagram-badge--none">ここで終了</span></div>
+</div>
+<p class="diagram-caption">図1: 1か月で試したことと結果。測った問題がそれぞれ違うので、数字どうしは比べられません。「64%→84%」は学習1回ずつの結果です。</p>
+</div>
+
 ## 前段：設定の工夫だけでは約3割だった（10月）
 
 故障探しの前に、別の実験をしていました。自作アプリで過去に実際に行った修正30件を、ローカルのAIにもう一度解かせる実験です。
@@ -38,6 +51,29 @@ summary: "Mac miniで動く4Bの小型LLMに、部品の故障を探す手順を
 
 調べ方の決まりが、この記事の鍵になります。「データベースを調べたら正常」と返ってきたら、データベースだけでなく、その先のネットワークも正常だと分かります。1回の結果で、候補をまとめて消せるわけです。
 
+<div class="diagram">
+<div class="diagram-row diagram-row--steps">
+  <div class="diagram-col">
+    <strong>調べる前</strong>
+    <div class="diagram-chip diagram-chip--left">Webサーバー<span>候補</span></div>
+    <div class="diagram-down">↓ 依存</div>
+    <div class="diagram-chip diagram-chip--left">データベース<span>候補</span></div>
+    <div class="diagram-down">↓ 依存</div>
+    <div class="diagram-chip diagram-chip--left">ネットワーク<span>候補</span></div>
+  </div>
+  <div class="diagram-arrow diagram-arrow--next">→</div>
+  <div class="diagram-col">
+    <strong>データベースを調べたら正常だった</strong>
+    <div class="diagram-chip diagram-chip--left">Webサーバー<span>残った候補</span></div>
+    <div class="diagram-down">↓ 依存</div>
+    <div class="diagram-chip diagram-chip--ok">データベース<span>正常</span></div>
+    <div class="diagram-down">↓ 依存</div>
+    <div class="diagram-chip diagram-chip--ok">ネットワーク<span>これも正常</span></div>
+  </div>
+</div>
+<p class="diagram-caption">図2: 1回調べるだけで、その先の部品もまとめて候補から消せます。</p>
+</div>
+
 この題材なら、どの候補が残っているかも、答えが合っているかも、コードで正確に判定できます。ウミガメのスープでは、質問への返事や正解の判定にもAIが要ります。
 
 <p class="human-call"><strong>私の判断</strong>故障探し、数学、ウミガメのスープの順に進めることにしました。</p>
@@ -52,6 +88,25 @@ summary: "Mac miniで動く4Bの小型LLMに、部品の故障を探す手順を
 
 最初に作った512問だけで鍛えた場合と比べました。計算時間をそろえる計画でしたが、実際には512問のほうが平均で約3割長く学習しています。結果は、競わせたほうが2.8ポイント低くなりました（95%区間は −4.8〜−0.9。偶然のぶれを見込んだ差の幅です）。乱数を変えた3回のうち1回は逆の向きだったので、「劣る」とまでは言わず、「効果は確認できなかった」と記録しています。
 
+<div class="diagram">
+<div class="diagram-row diagram-row--steps">
+  <div class="diagram-col">
+    <strong>競わせる</strong>
+    <div class="diagram-box"><strong>問題を作るAI</strong>解く側に合わせて問題を出す</div>
+    <div class="diagram-down">↑↓ 交互に育てる</div>
+    <div class="diagram-box"><strong>解くAI</strong>解いた結果を作る側に返す</div>
+  </div>
+  <div class="diagram-arrow">対</div>
+  <div class="diagram-col">
+    <strong>固定の問題集</strong>
+    <div class="diagram-box"><strong>最初に作った512問</strong>途中で変えない</div>
+    <div class="diagram-down">↓</div>
+    <div class="diagram-box"><strong>解くAI</strong>同じ問題集で鍛え続ける</div>
+  </div>
+</div>
+<p class="diagram-caption">図3: 比べた2つの鍛え方。競わせたほうが2.8ポイント低く、3回のうち1回は逆の向きでした。</p>
+</div>
+
 ## 効いたのは1手ごとの採点（11月16日）
 
 正解したかどうかと手数だけを見る採点に、1手ごとの採点を足しました。残りの候補を正しく書けたら加点し、何も分からない質問は減点します。候補を絞りきらずに答えたときの点も下げました。
@@ -65,6 +120,15 @@ summary: "Mac miniで動く4Bの小型LLMに、部品の故障を探す手順を
 <p class="human-call"><strong>私の判断</strong>解く側の伸びが止まったときだけ問題を難しくする、という案を出しました。</p>
 
 比べたのは3通りです。易しい問題だけ、伸びが止まったら難しくする、最初から易しいものと難しいものを混ぜる。学習にかける費用は同じにそろえました。
+
+<div class="diagram">
+<div class="diagram-lanes">
+  <div class="diagram-lane"><span class="diagram-lane-name">易しい問題だけ</span><span class="diagram-lane-seq"><span class="easy">易</span><span class="easy">易</span><span class="easy">易</span><span class="easy">易</span><span class="easy">易</span><span class="easy">易</span><span class="easy">易</span><span class="easy">易</span></span><span class="diagram-badge diagram-badge--none">78.9%</span></div>
+  <div class="diagram-lane"><span class="diagram-lane-name">伸びが止まったら難しくする</span><span class="diagram-lane-seq"><span class="easy">易</span><span class="easy">易</span><span class="easy">易</span><span class="easy">易</span><span class="hard">難</span><span class="easy">易</span><span class="easy">易</span><span class="hard">難</span></span><span class="diagram-badge diagram-badge--bad">76.1%</span></div>
+  <div class="diagram-lane"><span class="diagram-lane-name">最初から混ぜる</span><span class="diagram-lane-seq"><span class="easy">易</span><span class="hard">難</span><span class="hard">難</span><span class="easy">易</span><span class="hard">難</span><span class="hard">難</span><span class="easy">易</span><span class="hard">難</span></span><span class="diagram-badge diagram-badge--best">83.4%</span></div>
+</div>
+<p class="diagram-caption">図4: 問題を出す順番のイメージ（左から右へ進む）と、調整用の難問での解決率。</p>
+</div>
 
 調整用の難問では、混ぜる方法が83.4%で最も高く、易しい問題だけが78.9%、私の案は76.1%で最下位でした。なぜ悪くなったのかは、この実験だけでは分けられていません。
 
@@ -83,6 +147,33 @@ summary: "Mac miniで動く4Bの小型LLMに、部品の故障を探す手順を
 <p class="human-call"><strong>私の判断</strong>AIエージェントは、2つ目の題材に進むことを勧めました。私は、候補を追う力を直接鍛えるほうを選びました。</p>
 
 変えたのは手本の書式だけです。これまでも「残りの候補」は毎回書かせていました。その前に1行、「この結果で正常と分かった部品」を書き出させます。
+
+<div class="diagram">
+<div class="diagram-row diagram-row--steps">
+  <div class="diagram-col diagram-col--before">
+    <strong>元の手本</strong>
+    <div class="diagram-box">調べた結果を受け取る</div>
+    <div class="diagram-down">↓</div>
+    <div class="diagram-box"><strong>その先をたどる計算は書かない</strong>頭の中で済ませて、間違えやすい</div>
+    <div class="diagram-down">↓</div>
+    <div class="diagram-box">残りの候補を書く</div>
+    <div class="diagram-down">↓</div>
+    <div class="diagram-box">次に調べる部品を選ぶ</div>
+  </div>
+  <div class="diagram-arrow diagram-arrow--next">→</div>
+  <div class="diagram-col diagram-col--after">
+    <strong>1行足した手本</strong>
+    <div class="diagram-box">調べた結果を受け取る</div>
+    <div class="diagram-down">↓</div>
+    <div class="diagram-box"><strong>正常と分かった部品を1行書く</strong>healthy: worker, dhcp, cache</div>
+    <div class="diagram-down">↓</div>
+    <div class="diagram-box">残りの候補を書く</div>
+    <div class="diagram-down">↓</div>
+    <div class="diagram-box">次に調べる部品を選ぶ</div>
+  </div>
+</div>
+<p class="diagram-caption">図5: 手本の書式の違い。足したのは、正常と分かった部品を書く1行だけです。</p>
+</div>
 
 ```
 Result: TEST cache: OK → healthy: worker, dhcp, cache.
@@ -103,7 +194,7 @@ TEST backup
 
 ![調整用の難問の解決率。手本で学習64.2%、途中から難しくする76.1%、易しい問題だけで強化学習78.9%、最初から混ぜて強化学習83.4%、手本に1行足して学習だけ83.8%](hard-set-rates.png)
 
-*図1: 調整用の難問での解決率。強化学習の3本は学習3回分の平均、手本だけの2本は学習1回の結果です。*
+*図6: 調整用の難問での解決率。強化学習の3本は学習3回分の平均、手本だけの2本は学習1回の結果です。*
 
 代わりに、書く量は2.3倍に増えています。考えを短くする方向ではなく、省いていた計算を省かせない方向の改善でした。
 
@@ -124,6 +215,30 @@ TEST backup
 最後に、候補を取りこぼしたときの立て直し方を手本に入れました。調べられない部品を選んでしまった直後の取りこぼしは10.2ポイント減りましたが、解決率の差は学習ごとのばらつきと区別できませんでした。確かめるには、学習と評価にあと約40時間かかる見込みでした。
 
 <p class="human-call"><strong>私の判断</strong>時間がかかる割に分かることが少ないので、ここで打ち切りました。取り組み全体を畳むことは、その4日前に決めています。</p>
+
+<div class="diagram">
+<div class="diagram-row diagram-row--three">
+  <div class="diagram-col">
+    <strong>解決率をさらに上げる</strong>
+    <div class="diagram-box"><strong>さらに強化学習</strong>約2倍の費用で87.8%</div>
+    <div class="diagram-box"><strong>大きな問題の手本を足す</strong>83.8%のまま</div>
+    <div class="diagram-box"><strong>別の学習法や改造</strong>1行足す方法に届かず</div>
+  </div>
+  <div class="diagram-col">
+    <strong>よく壊れる順に調べさせる</strong>
+    <div class="diagram-box"><strong>採点を工夫して鍛える</strong>960組中1組だけ</div>
+    <div class="diagram-box"><strong>手本を変える</strong>160組中0組から78組へ</div>
+    <div class="diagram-box"><strong>解決率</strong>ほとんど変わらず</div>
+  </div>
+  <div class="diagram-col">
+    <strong>取りこぼしから立て直す</strong>
+    <div class="diagram-box"><strong>直後の取りこぼし</strong>10.2ポイント減った</div>
+    <div class="diagram-box"><strong>解決率</strong>ばらつきと区別できず</div>
+    <div class="diagram-box"><strong>確かめるには</strong>約40時間かかる見込み</div>
+  </div>
+</div>
+<p class="diagram-caption">図7: 1行足した後に試した3つの方向と、その結果。「0組から78組」は学習1回だけの結果です。</p>
+</div>
 
 ## わかったこと
 
