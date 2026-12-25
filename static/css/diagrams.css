@@ -90,8 +90,7 @@
 }
 
 @media (max-width: 480px) {
-  .diagram-col,
-  .diagram-row--three .diagram-col {
+  .diagram-col {
     flex-basis: 100%;
   }
 }
@@ -261,22 +260,6 @@
   flex-basis: 190px;
 }
 
-/* 狭い画面では縦に並べ、矢印も下向きにする */
-@media (max-width: 600px) {
-  .diagram-row--steps {
-    flex-direction: column;
-    flex-wrap: nowrap;
-  }
-
-  .diagram-row--steps .diagram-col {
-    flex: 0 0 auto;
-  }
-
-  .diagram-row--steps .diagram-arrow--next {
-    transform: rotate(90deg);
-  }
-}
-
 .diagram-lane-name {
   flex: 1 1 11em;
 }
@@ -298,6 +281,32 @@
 .diagram-lane-seq .hard {
   background: #2f5f96;
   color: #fff;
+}
+
+/* 狭い画面では縦に並べ、矢印も下向きにする */
+@media (max-width: 600px) {
+  .diagram-row--steps {
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+
+  .diagram-row--steps .diagram-col {
+    flex: 0 0 auto;
+  }
+
+  .diagram-row--steps .diagram-arrow--next {
+    transform: rotate(90deg);
+  }
+
+  .diagram-row--three .diagram-col,
+  .diagram-step-date,
+  .diagram-step-what {
+    flex-basis: 100%;
+  }
+
+  .diagram-lane-name {
+    flex-basis: 100%;
+  }
 }
 
 @media (prefers-color-scheme: dark) {
