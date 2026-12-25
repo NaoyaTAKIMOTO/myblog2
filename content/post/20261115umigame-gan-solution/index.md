@@ -137,6 +137,7 @@ if creators_done < creator_steps:
 ## 関連記事
 
 - [4役割のGAN的共進化で小型LLMの探索を鍛える — umigame_GAN の実験基盤](/post/20261115umigame-gan-tech/)
+- [小さなローカルAIに故障探しを教えた1か月：いちばん手軽に効いたのは、途中の計算を1行書かせることだった](/post/20261225umigame-gan-troubleshooting/)
 
 ---
 
