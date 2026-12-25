@@ -30,7 +30,7 @@ summary: "Mac miniで動く4Bの小型LLMに、部品の故障を探す手順を
   <div class="diagram-step"><span class="diagram-step-date">11月23日</span><span class="diagram-step-what">途中の計算を1行書かせる</span><span class="diagram-badge diagram-badge--best">難問で64%→84%</span></div>
   <div class="diagram-step"><span class="diagram-step-date">12月9日</span><span class="diagram-step-what">最後の試しを途中で打ち切る</span><span class="diagram-badge diagram-badge--none">ここで終了</span></div>
 </div>
-<p class="diagram-caption">図1: 1か月で試したことと結果。測った問題がそれぞれ違うので、数字どうしは比べられません。</p>
+<p class="diagram-caption">図1: 1か月で試したことと結果。測った問題がそれぞれ違うので、数字どうしは比べられません。「64%→84%」は学習1回ずつの結果です。</p>
 </div>
 
 ## 前段：設定の工夫だけでは約3割だった（10月）
@@ -237,7 +237,7 @@ TEST backup
     <div class="diagram-box"><strong>確かめるには</strong>約40時間かかる見込み</div>
   </div>
 </div>
-<p class="diagram-caption">図7: 1行足した後に試した3つの方向と、その結果。</p>
+<p class="diagram-caption">図7: 1行足した後に試した3つの方向と、その結果。「0組から78組」は学習1回だけの結果です。</p>
 </div>
 
 ## わかったこと
